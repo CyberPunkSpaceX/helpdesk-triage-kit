@@ -1,0 +1,1773 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Helpdesk Triage Kit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: ticket-console. Symptom picker rail on the left, Guide / Script workbench on the right; stacks on phones. */
+:root {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --surface-2: #f6f8fb;
+  --ink: #131925;
+  --muted: #586378;
+  --line: #d6dce6;
+  --accent: #2b4fd4;
+  --accent-ink: #ffffff;
+  --accent-soft: #e4e9fc;
+  --tape: #b77900;
+  --tape-soft: #fff1d1;
+  --fail: #c0362c;
+  --ok: #1d7a4a;
+  --code-bg: #0f1522;
+  --code-ink: #d7deea;
+  --code-dim: #7d8aa3;
+  --code-key: #8fb0ff;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d121a; --surface: #151c27; --surface-2: #1b2331; --ink: #e5eaf2; --muted: #98a3b6; --line: #273244;
+    --accent: #7f9bff; --accent-ink: #0d121a; --accent-soft: #1f2a4a; --tape: #f0b43c; --tape-soft: #3a2c10;
+    --fail: #ff7a6e; --ok: #5fd39a; --code-bg: #0a0e15; --code-ink: #d7deea; --code-dim: #6f7c95; --code-key: #8fb0ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d121a; --surface: #151c27; --surface-2: #1b2331; --ink: #e5eaf2; --muted: #98a3b6; --line: #273244;
+  --accent: #7f9bff; --accent-ink: #0d121a; --accent-soft: #1f2a4a; --tape: #f0b43c; --tape-soft: #3a2c10;
+  --fail: #ff7a6e; --ok: #5fd39a; --code-bg: #0a0e15; --code-ink: #d7deea; --code-dim: #6f7c95; --code-key: #8fb0ff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 48px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.2; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 20px; }
+.brand h1 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); letter-spacing: -0.01em; }
+.brand p { margin: 4px 0 0; color: var(--muted); max-width: 62ch; }
+.ticket-stub { font-family: var(--font-mono); font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 6px; padding: 6px 10px; white-space: nowrap; }
+.ticket-stub b { color: var(--tape); font-weight: 600; }
+
+.grid { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+.rail { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 16px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); max-height: calc(100vh - 24px); overflow: auto; }
+@media (max-width: 900px) { .rail { position: static; max-height: none; } }
+.label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.group { display: flex; flex-direction: column; gap: 4px; }
+.group h3 { font-size: 12px; font-family: var(--font-mono); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 4px 0 2px; }
+.cat { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; align-items: start; padding: 7px 8px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+.cat:hover { background: var(--surface-2); }
+.cat.on { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.cat input { margin: 3px 0 0; accent-color: var(--accent); width: 16px; height: 16px; }
+.cat .n { font-weight: 600; font-size: 14px; }
+.cat .s { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.req { font-family: var(--font-mono); font-size: 10px; color: var(--tape); border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; margin-left: 6px; vertical-align: 1px; }
+.rail-foot { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-weight: 500; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.tab { border: 0; background: none; padding: 10px 14px; cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tab .count { font-family: var(--font-mono); font-size: 11px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; margin-left: 6px; }
+
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); padding: 32px; text-align: center; color: var(--muted); }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.toolbar .left { color: var(--muted); font-size: 14px; }
+.toolbar .right { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.guide { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.guide-head { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.guide-head h2 { font-size: 1.25rem; }
+.guide-head .quip { color: var(--muted); font-style: italic; margin: 4px 0 0; max-width: 70ch; }
+.progress { font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+ol.steps { list-style: none; margin: 0; padding: 6px 0; counter-reset: step; }
+ol.steps li { counter-increment: step; display: grid; grid-template-columns: 30px 22px minmax(0, 1fr); gap: 8px; padding: 10px 18px; align-items: start; }
+ol.steps li + li { border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+ol.steps li::before { content: counter(step); font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; font-variant-numeric: tabular-nums; }
+ol.steps input { margin: 4px 0 0; accent-color: var(--ok); width: 16px; height: 16px; cursor: pointer; }
+ol.steps .t { font-weight: 600; }
+ol.steps .d { color: var(--muted); font-size: 14px; margin-top: 2px; max-width: 75ch; }
+ol.steps li.done .t { text-decoration: line-through; text-decoration-color: var(--ok); color: var(--muted); }
+code, kbd { font-family: var(--font-mono); font-size: 0.86em; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+.guide-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+.note { padding: 12px 18px; font-size: 14px; }
+.note + .note { border-left: 1px solid var(--line); }
+@media (max-width: 560px) { .note + .note { border-left: 0; border-top: 1px solid var(--line); } }
+.note .label { display: block; margin-bottom: 2px; }
+.note.esc .label { color: var(--fail); }
+.note.adm .label { color: var(--tape); }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-size: 13px; font-weight: 600; }
+.field .hint { font-size: 12px; color: var(--muted); }
+.field input[type="text"], .field textarea { border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px; padding: 7px 10px; font-size: 14px; width: 100%; }
+.field textarea { font-family: var(--font-mono); font-size: 13px; min-height: 64px; resize: vertical; }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; }
+.toggles label { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
+.toggles input { accent-color: var(--accent); }
+
+.runbox { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.run { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: var(--surface-2); font-size: 14px; }
+.run h3 { font-size: 14px; margin-bottom: 6px; }
+.run ol { margin: 0; padding-left: 18px; color: var(--muted); }
+.run ol li + li { margin-top: 3px; }
+.adminband { display: flex; gap: 10px; align-items: flex-start; background: var(--tape-soft); border: 1px solid color-mix(in srgb, var(--tape) 40%, transparent); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+.adminband b { color: var(--tape); font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; padding-top: 1px; }
+
+.code-wrap { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--code-bg); }
+.code-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid #ffffff14; color: var(--code-dim); font-family: var(--font-mono); font-size: 12px; }
+.code-head .file { color: var(--code-ink); }
+pre.code { margin: 0; padding: 14px 16px; overflow: auto; max-height: 560px; color: var(--code-ink); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; tab-size: 4; }
+pre.code .c { color: var(--code-dim); }
+pre.code .k { color: var(--code-key); font-weight: 600; }
+
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: 14px; box-shadow: 0 6px 24px #0004; z-index: 50; max-width: calc(100vw - 32px); }
+textarea.clip { position: fixed; left: -9999px; top: 0; }
+@media (prefers-reduced-motion: no-preference) { .cat, .btn, .chip { transition: background .12s, border-color .12s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>Helpdesk Triage Kit</h1>
+      <p>Tick the symptoms. Follow the guide. Run the script. Then blame DNS, but this time with evidence.</p>
+    </div>
+    <div class="ticket-stub">REPORT &rarr; <b>C:\Temp\HelpdeskReport_&lt;PC&gt;_&lt;time&gt;.txt</b></div>
+  </header>
+
+  <div class="grid">
+    <aside class="rail" aria-label="Pick the issues">
+      <div>
+        <div class="label">Quick picks</div>
+        <div class="presets" id="presets"></div>
+      </div>
+      <div id="catlist"></div>
+      <div class="rail-foot">
+        <button class="btn" id="selAll" type="button">Select all</button>
+        <button class="btn" id="selNone" type="button">Clear</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tab-guide" aria-selected="true" type="button">Troubleshooting guide <span class="count" id="cnt-guide">0</span></button>
+        <button class="tab" role="tab" id="tab-script" aria-selected="false" type="button">PowerShell script <span class="count" id="cnt-script">0</span></button>
+      </div>
+
+      <section id="view-guide">
+        <div class="toolbar" style="margin-bottom:12px">
+          <div class="left" id="guideSummary"></div>
+          <div class="right">
+            <button class="btn" id="copyNotes" type="button">Copy as ticket notes</button>
+            <button class="btn" id="resetChecks" type="button">Reset checkmarks</button>
+          </div>
+        </div>
+        <div id="guides" style="display:flex;flex-direction:column;gap:16px"></div>
+      </section>
+
+      <section id="view-script" hidden>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="panel">
+            <div class="label">Ticket details (baked into the script)</div>
+            <div class="fields">
+              <div class="field"><label for="f-ticket">Ticket number</label><input type="text" id="f-ticket" placeholder="INC0012345" autocomplete="off"></div>
+              <div class="field"><label for="f-tech">Technician</label><input type="text" id="f-tech" placeholder="Your name" autocomplete="off"></div>
+              <div class="field" data-for="shares"><label for="f-shares">Share paths to test</label><textarea id="f-shares" placeholder="\\fileserver01\Finance">\\fileserver01\shared</textarea><span class="hint">One UNC path per line. Example value, change it.</span></div>
+              <div class="field" data-for="web"><label for="f-urls">Websites to test</label><textarea id="f-urls">https://www.microsoft.com
+https://www.google.com
+https://login.microsoftonline.com</textarea><span class="hint">One URL per line. Add the site the user is crying about.</span></div>
+              <div class="field" data-for="outlook office"><label for="f-mail">Email domain</label><input type="text" id="f-mail" placeholder="contoso.com" autocomplete="off"><span class="hint">Blank = taken from the user's sign-in name.</span></div>
+              <div class="field" data-for="crashes office"><label for="f-app">Problem app (optional)</label><input type="text" id="f-app" placeholder="excel" autocomplete="off"><span class="hint">Filters crash events and installed apps.</span></div>
+            </div>
+            <div class="toggles">
+              <label><input type="checkbox" id="t-open" checked> Open the report in Notepad when done</label>
+              <label><input type="checkbox" id="t-ext" checked> Allow external lookups (public IP, internet time)</label>
+            </div>
+          </div>
+
+          <div class="adminband"><b>Admin</b><span id="adminText">Runs fine as a normal user. Run it as Administrator to unlock the extra checks marked <code>-NeedsAdmin</code>; they are skipped politely otherwise.</span></div>
+
+          <div class="runbox">
+            <div class="run">
+              <h3>Option A: download</h3>
+              <ol>
+                <li>Download the zip and extract it.</li>
+                <li>Double-click <code>Run-Diagnostics.cmd</code>, or right-click it and pick <b>Run as administrator</b> for the full picture.</li>
+                <li>Read <code>C:\Temp\HelpdeskReport_*.txt</code>. Red flags are at the top.</li>
+              </ol>
+            </div>
+            <div class="run">
+              <h3>Option B: copy and paste</h3>
+              <ol>
+                <li>Copy the script.</li>
+                <li>Open <b>Windows PowerShell</b> (5.1 or later) on the user's PC.</li>
+                <li>Paste and press Enter. If it is blocked, save it as a <code>.ps1</code> and run <code>powershell -ExecutionPolicy Bypass -File .\Helpdesk-Diagnostics.ps1</code></li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-head">
+              <span class="file" id="scriptName">Helpdesk-Diagnostics.ps1</span>
+              <span id="scriptStats"></span>
+              <span style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn" id="copyScript" type="button">Copy script</button>
+                <button class="btn primary" id="dlZip" type="button">Download .zip</button>
+                <button class="btn" id="dlPs1" type="button" hidden>Download .ps1</button>
+              </span>
+            </div>
+            <pre class="code" id="code" tabindex="0"></pre>
+          </div>
+          <p style="margin:0;color:var(--muted);font-size:13px">Read-only by design: the script looks, it does not touch. The only things it writes are <code>C:\Temp</code> (created if missing), the report, and a battery report when "Slow PC" is selected. It never restarts services, clears queues, or deletes anything. That part is still your job.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<textarea class="clip" id="clip" aria-hidden="true" tabindex="-1"></textarea>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ============================================================
+   CATEGORY DATA: guide steps + PowerShell diagnostic blocks.
+   PowerShell lives in String.raw templates: no backticks, no ${.
+   ============================================================ */
+const GROUPS = [
+  ["usual", "The usual suspects"],
+  ["net", "Connectivity"],
+  ["m365", "Microsoft 365"],
+  ["machine", "The machine itself"],
+  ["id", "Identity"]
+];
+
+const CATS = [
+/* ---------------- PRINTING ---------------- */
+{ id: "printing", group: "usual", req: true, name: "Printing", sub: "Won't print, stuck queue, printer offline",
+  quip: "Printers were sent from the future to destroy hope. Here's how to fight back.",
+  steps: [
+    ["Pin down the scope", "One user or everyone? One printer or all of them? One app or every app? Everyone + one printer = printer or print server. One user + every printer = that PC."],
+    ["Look at the printer itself", "Display errors, paper, toner, jams, open doors. Print a configuration page from the printer's own menu to prove the hardware works and to get its IP address."],
+    ["Check the queue", "Settings > Bluetooth & devices > Printers & scanners > (printer) > Open print queue. One errored job blocks every job behind it. Cancel it; if it refuses to die, it needs a spooler restart."],
+    ["Untick 'Use Printer Offline'", "In the print queue window, open the Printer menu. Also check the status says Ready, not Offline or Paused."],
+    ["Restart the Print Spooler (admin)", "<code>Restart-Service Spooler -Force</code>. If jobs are still stuck: stop the spooler, delete the files in <code>C:\\Windows\\System32\\spool\\PRINTERS</code>, start it again."],
+    ["Test the network path", "Ping the printer IP from the config page. Test the port: <code>Test-NetConnection &lt;ip&gt; -Port 9100</code>. If the IP changed (no DHCP reservation), the port in Windows now points at nothing."],
+    ["Print a Windows test page", "Printer properties > Print test page. Works from Windows but not from the app? It's the app or the document. Fails everywhere? Driver, port or printer."],
+    ["Re-add the printer or swap the driver", "Remove and re-add it. For shared printers re-connect to <code>\\\\printserver\\queue</code>. Since PrintNightmare (2021) installing drivers needs admin rights, so 'it keeps asking for admin' is expected."],
+    ["Check the default printer", "'Let Windows manage my default printer' makes the default wander to whatever you used last. Turn it off and set the right one."]
+  ],
+  escalate: "Every user fails on the same queue (print server or driver problem), hardware errors on the panel, or the printer is unreachable on the network from multiple PCs.",
+  admin: "Spooler restarts, clearing the spool folder, and installing drivers all need admin. The script only reads; it never clears a queue.",
+  ps: String.raw`
+Write-Section 'Printing'
+Invoke-Check 'Print Spooler service' {
+    $s = Get-Service -Name Spooler
+    if ($s.Status -ne 'Running') { Add-Finding FAIL ('Print Spooler is {0}. Nothing prints without it.' -f $s.Status) }
+    $s | Select-Object Name, Status, StartType | Format-Table -AutoSize
+}
+Invoke-Check 'Installed printers' {
+    $p = @(Get-Printer -ErrorAction Stop)
+    foreach ($x in $p) {
+        if ($x.WorkOffline) { Add-Finding WARN ("Printer '{0}' is set to 'Use Printer Offline'." -f $x.Name) }
+        if ([string]$x.PrinterStatus -match 'Error|Offline|PaperJam|PaperOut|NoToner|DoorOpen|Paused') { Add-Finding WARN ("Printer '{0}' reports status {1}." -f $x.Name, $x.PrinterStatus) }
+    }
+    $p | Select-Object Name, Type, DriverName, PortName, Shared, WorkOffline, PrinterStatus | Format-Table -AutoSize -Wrap
+}
+Invoke-Check 'Default printer' {
+    $d = Get-CimInstance -ClassName Win32_Printer -Filter 'Default=TRUE'
+    if (-not $d) { Add-Finding WARN 'No default printer is set.'; 'No default printer.' } else { 'Default: ' + $d.Name }
+    $legacy = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Windows' -ErrorAction SilentlyContinue).LegacyDefaultPrinterMode
+    if ($legacy -eq 1) { 'Let Windows manage my default printer: Off' } else { 'Let Windows manage my default printer: On (the default can wander)' }
+}
+Invoke-Check 'Print queues' {
+    $jobs = @(foreach ($p in Get-Printer) { Get-PrintJob -PrinterName $p.Name -ErrorAction SilentlyContinue })
+    if ($jobs.Count -eq 0) { 'All queues are empty.' }
+    else {
+        $stuck = @($jobs | Where-Object { [string]$_.JobStatus -match 'Error|Blocked|Paused|Offline' -or $_.SubmittedTime -lt (Get-Date).AddMinutes(-30) })
+        if ($stuck.Count) { Add-Finding WARN ('{0} print job(s) look stuck (error, paused, or older than 30 minutes).' -f $stuck.Count) }
+        $jobs | Select-Object PrinterName, Id, DocumentName, UserName, JobStatus, SubmittedTime, TotalPages | Format-Table -AutoSize -Wrap
+    }
+}
+Invoke-Check 'TCP/IP printer ports and reachability' {
+    $ports = @(Get-PrinterPort | Where-Object { $_.PrinterHostAddress })
+    if ($ports.Count -eq 0) { 'No TCP/IP printer ports (USB, WSD or print-server queues only).' }
+    foreach ($pt in $ports) {
+        $h = $pt.PrinterHostAddress
+        $ping = Test-Connection -ComputerName $h -Count 2 -Quiet -ErrorAction SilentlyContinue
+        $raw = Test-TcpPort $h 9100; $ipp = Test-TcpPort $h 631; $lpd = Test-TcpPort $h 515
+        if (-not ($ping -or $raw -or $ipp -or $lpd)) { Add-Finding FAIL ("Printer port {0} ({1}) answers nothing: no ping, 9100, 631 or 515." -f $pt.Name, $h) }
+        [pscustomobject]@{ Port = $pt.Name; Host = $h; Ping = $ping; 'RAW 9100' = $raw; 'IPP 631' = $ipp; 'LPD 515' = $lpd }
+    }
+}
+Invoke-Check 'Print server connections' {
+    $conn = @(Get-Printer | Where-Object { $_.Name -like '\\*' })
+    if ($conn.Count -eq 0) { 'No \\server\printer connections.' }
+    foreach ($c in $conn) {
+        $srv = ($c.Name -split '\\')[2]
+        $smb = Test-TcpPort $srv 445
+        if (-not $smb) { Add-Finding FAIL ("Print server {0} does not answer on port 445." -f $srv) }
+        [pscustomobject]@{ Printer = $c.Name; Server = $srv; 'SMB 445' = $smb; 'RPC 135' = (Test-TcpPort $srv 135) }
+    }
+}
+Invoke-Check 'Printer drivers' { Get-PrinterDriver | Select-Object Name, Manufacturer, MajorVersion, PrinterEnvironment | Format-Table -AutoSize -Wrap }
+Invoke-Check 'Point and Print policy' {
+    $k = 'HKLM:\Software\Policies\Microsoft\Windows NT\Printers\PointAndPrint'
+    if (Test-Path $k) { Get-ItemProperty $k | Select-Object * -ExcludeProperty PS* | Format-List }
+    else { 'No Point and Print policy. Windows default since 2021: only admins can install printer drivers.' }
+}
+Invoke-Check 'PrintService admin log (7 days)' { Get-RecentEvents -LogName 'Microsoft-Windows-PrintService/Admin' -Max 25 }
+`},
+
+/* ---------------- WEB ---------------- */
+{ id: "web", group: "usual", req: true, name: "Web browsing", sub: "Sites won't load, certificate errors, proxy weirdness",
+  quip: "\"The internet is down\" usually means one website, one browser, and one very confident user.",
+  steps: [
+    ["Narrow it down", "One site or all sites? One browser or all browsers? Try an InPrivate/Incognito window. Works there? It's cache, cookies or an extension."],
+    ["Read the actual error", "DNS_PROBE / 'server not found' = name resolution. ERR_CONNECTION_TIMED_OUT = network or firewall. NET::ERR_CERT_* = certificate or clock. 403/404/500 = the site answered, so the network is fine."],
+    ["Check the clock", "Certificate errors on every HTTPS site are often a wrong date or time. Settings > Time & language > Sync now."],
+    ["Clear the browser's junk", "Ctrl+Shift+Delete: cookies and cached files. Disable extensions one by one; ad blockers and 'coupon' helpers are frequent offenders."],
+    ["Check the proxy", "Settings > Network & internet > Proxy. A manual proxy or PAC script that the user (or some malware) set will break everything off-network."],
+    ["Flush DNS and test resolution", "<code>ipconfig /flushdns</code>, then <code>Resolve-DnsName site.com</code>. If it resolves elsewhere but not here, look at the DNS servers and the hosts file."],
+    ["Check the hosts file", "<code>C:\\Windows\\System32\\drivers\\etc\\hosts</code>. Active lines pointing a real site somewhere odd are a red flag."],
+    ["Check web filtering", "Corporate filters (Zscaler, Netskope, Umbrella, Defender SmartScreen) block categories. A block page means it's policy, not a fault. Get the exact URL for the security team."],
+    ["Reset the browser profile", "Last resort: Edge > Settings > Reset settings, or create a fresh browser profile. Make sure bookmarks and passwords are synced first."]
+  ],
+  escalate: "The filter or proxy is blocking a site the business needs, many users hit the same certificate error, or DNS for an internal site is wrong.",
+  admin: "Not needed for most web checks. Admin lets you see machine-wide browser policies in more detail and change the WinHTTP proxy.",
+  ps: String.raw`
+Write-Section 'Web browsing'
+Invoke-Check 'User proxy settings' {
+    $i = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
+    if ($i.ProxyEnable -eq 1) { Add-Finding INFO ('A manual proxy is set: {0}. Fine if intended, a disaster if not.' -f $i.ProxyServer) }
+    if ($i.AutoConfigURL) { Add-Finding INFO ('A proxy PAC script is set: {0}' -f $i.AutoConfigURL) }
+    [pscustomobject]@{ ManualProxyOn = ($i.ProxyEnable -eq 1); ProxyServer = $i.ProxyServer; Bypass = $i.ProxyOverride; PacScript = $i.AutoConfigURL } | Format-List
+}
+Invoke-Check 'WinHTTP (system) proxy' { netsh winhttp show proxy }
+Invoke-Check 'DNS and HTTPS tests' {
+    $rows = @(foreach ($u in $TestUrls) {
+        $uri = [uri]$u; $dns = ''; $code = ''; $err = ''
+        try { $dns = (Resolve-DnsName -Name $uri.Host -ErrorAction Stop | Where-Object { $_.IPAddress } | Select-Object -First 3 -ExpandProperty IPAddress) -join ', ' }
+        catch { $dns = 'FAILED'; Add-Finding FAIL ('DNS lookup failed for {0}.' -f $uri.Host) }
+        $sw = [Diagnostics.Stopwatch]::StartNew()
+        try { $r = Invoke-WebRequest -Uri $u -UseBasicParsing -TimeoutSec 15 -MaximumRedirection 5 -ErrorAction Stop; $code = $r.StatusCode }
+        catch {
+            if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode; $err = 'Server answered with an error (network path is fine)' }
+            else { $err = $_.Exception.Message; Add-Finding FAIL ('Could not load {0}: {1}' -f $u, $err) }
+        }
+        [pscustomobject]@{ Url = $u; ResolvedTo = $dns; HttpStatus = $code; TimeMs = $sw.ElapsedMilliseconds; Note = $err }
+    })
+    $rows | Format-List
+}
+Invoke-Check 'Browsers installed and default browser' {
+    $pf86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)'); if (-not $pf86) { $pf86 = $env:ProgramFiles }
+    $cands = @(
+        @('Edge', (Join-Path $pf86 'Microsoft\Edge\Application\msedge.exe')),
+        @('Edge', (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe')),
+        @('Chrome', (Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe')),
+        @('Chrome', (Join-Path $pf86 'Google\Chrome\Application\chrome.exe')),
+        @('Chrome (per-user)', (Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe')),
+        @('Firefox', (Join-Path $env:ProgramFiles 'Mozilla Firefox\firefox.exe')),
+        @('Firefox', (Join-Path $pf86 'Mozilla Firefox\firefox.exe'))
+    )
+    $seen = @{}
+    $rows = @(foreach ($c in $cands) { if ((Test-Path -LiteralPath $c[1]) -and -not $seen[$c[1]]) { $seen[$c[1]] = 1; [pscustomobject]@{ Browser = $c[0]; Version = (Get-Item -LiteralPath $c[1]).VersionInfo.ProductVersion; Path = $c[1] } } })
+    $rows | Format-Table -AutoSize -Wrap
+    'Default https handler: ' + (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice' -ErrorAction SilentlyContinue).ProgId
+}
+Invoke-Check 'Hosts file' {
+    $h = @(Get-Content "$env:SystemRoot\System32\drivers\etc\hosts" -ErrorAction Stop | Where-Object { $_ -and $_ -notmatch '^\s*#' })
+    if ($h.Count) { Add-Finding WARN ('The hosts file has {0} active line(s). Make sure none of them hijack a real site.' -f $h.Count); $h } else { 'No active entries, only comments. Good.' }
+}
+Invoke-Check 'Clock accuracy (certificates hate time travel)' {
+    w32tm /query /status 2>&1
+    if ($AllowExternalLookups) { w32tm /stripchart /computer:time.windows.com /samples:1 /dataonly 2>&1 }
+}
+Invoke-Check 'Browser policies (managed settings)' {
+    $any = $false
+    foreach ($k in 'HKLM:\SOFTWARE\Policies\Microsoft\Edge', 'HKCU:\SOFTWARE\Policies\Microsoft\Edge', 'HKLM:\SOFTWARE\Policies\Google\Chrome', 'HKCU:\SOFTWARE\Policies\Google\Chrome') {
+        if (Test-Path $k) { $any = $true; '>> ' + $k; Get-ItemProperty $k | Select-Object * -ExcludeProperty PS* | Format-List }
+    }
+    if (-not $any) { 'No Edge or Chrome policies applied.' }
+}
+Invoke-Check 'Network profile' {
+    $p = @(Get-NetConnectionProfile)
+    if (-not ($p | Where-Object { [string]$_.IPv4Connectivity -eq 'Internet' -or [string]$_.IPv6Connectivity -eq 'Internet' })) { Add-Finding WARN 'Windows thinks no adapter has internet access.' }
+    $p | Select-Object Name, InterfaceAlias, NetworkCategory, IPv4Connectivity, IPv6Connectivity | Format-Table -AutoSize
+}
+`},
+
+/* ---------------- SHARES ---------------- */
+{ id: "shares", group: "usual", req: true, name: "Network shares & mapped drives", sub: "Red X on drives, access denied, path not found",
+  quip: "The S: drive is gone. Finance is screaming. Statistically, it is DNS, VPN, or a password changed on Tuesday.",
+  steps: [
+    ["Get the exact path and error", "Ask for the drive letter AND the full UNC path (<code>net use</code> shows it). 'Access denied' is permissions. 'Network path not found' (error 53) is name or network. 'Multiple connections' (1219) is mixed credentials."],
+    ["Check they're on the right network", "Off-site? The VPN must be connected first. Red X drives after a reboot often just mean the drive mapped before the network or VPN was up. Double-click it to reconnect."],
+    ["Test name and port", "<code>Resolve-DnsName fileserver</code> then <code>Test-NetConnection fileserver -Port 445</code>. No 445 means firewall, VPN or a home ISP blocking SMB."],
+    ["Try the UNC path directly", "Win+R <code>\\\\server\\share</code>. Works by UNC but not by drive letter? Remap the drive. Works by IP but not by name? DNS."],
+    ["Check credentials", "Credential Manager (or <code>cmdkey /list</code>) may hold an old password for the server. Remove it and reconnect. A recent password change plus a saved credential is the classic combo."],
+    ["Check Kerberos and time", "<code>klist</code> should show a ticket for <code>cifs/server</code>. Clock drift over 5 minutes breaks Kerberos. <code>klist purge</code>, then lock and unlock the PC to get new tickets."],
+    ["Check permissions", "Does the user's group actually have access? Compare with a colleague who can get in. New group memberships need a sign out and back in to take effect."],
+    ["Remap the drive", "<code>net use S: /delete</code> then <code>net use S: \\\\server\\share /persistent:yes</code>. If drives come from Group Policy, run <code>gpupdate /force</code> and sign out."],
+    ["Check the network profile", "If the network is marked Public, Windows firewall blocks discovery and some SMB traffic. Corporate networks should show as Domain."]
+  ],
+  escalate: "The server doesn't answer on 445 from inside the office, several users lose the same share, or the user is missing a group membership only an admin can grant.",
+  admin: "Admin adds the list of live SMB sessions (Get-SmbConnection). Permissions on the share itself are checked on the server, not here.",
+  ps: String.raw`
+Write-Section 'Network shares and mapped drives'
+Invoke-Check 'Mapped drives (net use)' { net use 2>&1 }
+Invoke-Check 'SMB mappings' {
+    $m = @(Get-SmbMapping -ErrorAction Stop)
+    foreach ($x in $m) { if ([string]$x.Status -ne 'OK') { Add-Finding WARN ('Drive {0} ({1}) is {2}.' -f $x.LocalPath, $x.RemotePath, $x.Status) } }
+    if ($m.Count) { $m | Select-Object LocalPath, RemotePath, Status | Format-Table -AutoSize } else { 'No SMB mappings.' }
+}
+Invoke-Check 'Persistent mappings saved for this user' {
+    Get-ChildItem 'HKCU:\Network' -ErrorAction SilentlyContinue | ForEach-Object { $p = Get-ItemProperty $_.PSPath; [pscustomobject]@{ Drive = $_.PSChildName + ':'; Path = $p.RemotePath; SavedUser = $p.UserName } } | Format-Table -AutoSize
+}
+Invoke-Check 'Share path tests' {
+    if (-not $SharePaths) { 'No share path given. Put one in $SharePaths at the top of the script.'; return }
+    foreach ($sp in $SharePaths) {
+        $srv = ($sp.TrimStart('\') -split '\\')[0]
+        $dns = $(try { (Resolve-DnsName -Name $srv -ErrorAction Stop | Where-Object { $_.IPAddress } | Select-Object -First 2 -ExpandProperty IPAddress) -join ', ' } catch { 'FAILED' })
+        $smb = Test-TcpPort $srv 445
+        $reach = Test-Path -LiteralPath $sp -ErrorAction SilentlyContinue
+        if ($dns -eq 'FAILED') { Add-Finding FAIL ("Cannot resolve the file server name '{0}'." -f $srv) }
+        elseif (-not $smb) { Add-Finding FAIL ('Port 445 (SMB) to {0} is closed or filtered. VPN down, firewall, or wrong network.' -f $srv) }
+        elseif (-not $reach) { Add-Finding FAIL ('{0} answers, but {1} is not accessible. Permissions, wrong path, or stale credentials.' -f $srv, $sp) }
+        [pscustomobject]@{ Share = $sp; Server = $srv; ResolvedTo = $dns; SMB445Open = $smb; PathAccessible = $reach } | Format-List
+        if ($reach) {
+            'Items visible at top level: ' + @(Get-ChildItem -LiteralPath $sp -ErrorAction SilentlyContinue | Select-Object -First 500).Count
+            try { (Get-Acl -LiteralPath $sp).Access | Select-Object IdentityReference, FileSystemRights, AccessControlType, IsInherited | Format-Table -AutoSize -Wrap } catch { 'Could not read NTFS permissions: ' + $_.Exception.Message }
+        }
+    }
+}
+Invoke-Check 'Saved credentials (targets only, never passwords)' { cmdkey /list }
+Invoke-Check 'Kerberos tickets' { klist 2>&1 }
+Invoke-Check 'SMB client settings' { Get-SmbClientConfiguration -ErrorAction Stop | Select-Object RequireSecuritySignature, EnableSecuritySignature, EnableInsecureGuestLogons, DirectoryCacheLifetime, FileNotFoundCacheLifetime | Format-List }
+Invoke-Check 'Offline Files' { $c = Get-CimInstance -ClassName Win32_OfflineFilesCache -ErrorAction Stop; 'Offline Files enabled: {0}   active: {1}' -f $c.Enabled, $c.Active }
+Invoke-Check 'Network category (Public blocks discovery)' {
+    $p = @(Get-NetConnectionProfile)
+    if ($p | Where-Object { [string]$_.NetworkCategory -eq 'Public' }) { Add-Finding INFO 'A connected network is marked Public. Discovery and some sharing are blocked on Public.' }
+    $p | Select-Object InterfaceAlias, Name, NetworkCategory | Format-Table -AutoSize
+}
+Invoke-Check 'SMB client connectivity log (7 days)' { Get-RecentEvents -LogName 'Microsoft-Windows-SmbClient/Connectivity' -Max 20 }
+Invoke-Check 'Live SMB connections' -NeedsAdmin { Get-SmbConnection | Select-Object ServerName, ShareName, UserName, Dialect, NumOpens | Format-Table -AutoSize }
+`},
+
+/* ---------------- NETWORK ---------------- */
+{ id: "network", group: "net", name: "Network, Wi-Fi & DNS", sub: "No internet, limited connectivity, weak Wi-Fi",
+  quip: "It's not DNS. There's no way it's DNS. It was DNS.",
+  steps: [
+    ["Check the physical layer", "Cable clicked in, link lights on, Wi-Fi switched on, airplane mode off. Laugh if you must, but check."],
+    ["Look at the IP address", "<code>ipconfig</code>. A <code>169.254.x.x</code> address means DHCP never answered. No default gateway means no way out of the local network."],
+    ["Ping in layers", "Gateway, then <code>1.1.1.1</code>, then <code>www.microsoft.com</code>. Gateway fails = local network. IP works but name fails = DNS. All work = it's the app or the proxy."],
+    ["Flush and renew", "<code>ipconfig /release</code>, <code>ipconfig /renew</code>, <code>ipconfig /flushdns</code>. Then disable and re-enable the adapter."],
+    ["Check Wi-Fi quality", "<code>netsh wlan show interfaces</code>: signal under ~50% or a 2.4 GHz connection in a busy office explains a lot. Move closer or switch to 5 GHz."],
+    ["Forget and rejoin Wi-Fi", "Remove the saved network and reconnect. Fixes changed passwords and certificate-based (802.1X) networks that cached a bad profile."],
+    ["Update or roll back the adapter driver", "Device Manager > Network adapters. Recent driver update and problems started? Roll back."],
+    ["Network reset (last resort)", "Settings > Network & internet > Advanced > Network reset. Removes VPN adapters and saved Wi-Fi, needs a reboot. Warn the user first."]
+  ],
+  escalate: "Several users on the same switch, AP or site are affected, DHCP is out of addresses, or the problem is upstream of the gateway.",
+  admin: "Admin adds the full Windows wireless report (connection drops over the last 3 days). Releasing IPs and resetting adapters also need admin.",
+  ps: String.raw`
+Write-Section 'Network, Wi-Fi and DNS'
+Invoke-Check 'Network adapters' { Get-NetAdapter | Sort-Object Status | Select-Object Name, InterfaceDescription, Status, LinkSpeed, MacAddress | Format-Table -AutoSize -Wrap }
+Invoke-Check 'IP configuration (adapters that are up)' {
+    $cfg = @(Get-NetIPConfiguration | Where-Object { $_.NetAdapter.Status -eq 'Up' })
+    if ($cfg.Count -eq 0) { Add-Finding FAIL 'No network adapter is connected.' }
+    foreach ($c in $cfg) {
+        foreach ($ip in $c.IPv4Address) { if ($ip.IPAddress -like '169.254.*') { Add-Finding FAIL ("Adapter '{0}' has a 169.254 address: DHCP did not answer." -f $c.InterfaceAlias) } }
+        if (-not $c.IPv4DefaultGateway) { Add-Finding WARN ("Adapter '{0}' has no IPv4 default gateway." -f $c.InterfaceAlias) }
+        [pscustomobject]@{ Adapter = $c.InterfaceAlias; IPv4 = ($c.IPv4Address.IPAddress -join ', '); Gateway = ($c.IPv4DefaultGateway.NextHop -join ', '); DNS = ($c.DNSServer | Where-Object { $_.AddressFamily -eq 2 } | ForEach-Object { $_.ServerAddresses }) -join ', ' }
+    }
+}
+Invoke-Check 'ipconfig /all' { ipconfig /all }
+Invoke-Check 'Reachability ladder' {
+    $rows = @()
+    foreach ($g in @(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | Where-Object { $_.NextHop -ne '0.0.0.0' } | Sort-Object RouteMetric)) {
+        $rows += [pscustomobject]@{ Target = ('Gateway {0} ({1})' -f $g.NextHop, $g.InterfaceAlias); Reachable = (Test-Connection $g.NextHop -Count 2 -Quiet) }
+    }
+    $ipOk = Test-Connection 1.1.1.1 -Count 2 -Quiet
+    $tcpOk = Test-TcpPort 'www.msftconnecttest.com' 443
+    $rows += [pscustomobject]@{ Target = 'Ping 1.1.1.1 (internet by IP)'; Reachable = $ipOk }
+    $rows += [pscustomobject]@{ Target = 'TCP 443 to www.msftconnecttest.com'; Reachable = $tcpOk }
+    if (-not $ipOk -and -not $tcpOk) { Add-Finding FAIL 'No internet: neither ping to 1.1.1.1 nor HTTPS to Microsoft works.' }
+    $rows | Format-Table -AutoSize
+    'Note: some gateways and networks block ping on purpose. A failed ping alone is not proof.'
+}
+Invoke-Check 'DNS servers and resolution' {
+    Get-DnsClientServerAddress -AddressFamily IPv4 | Where-Object { $_.ServerAddresses } | Select-Object InterfaceAlias, ServerAddresses | Format-Table -AutoSize
+    foreach ($n in 'www.microsoft.com', 'login.microsoftonline.com') {
+        $sw = [Diagnostics.Stopwatch]::StartNew()
+        try { $a = Resolve-DnsName -Name $n -DnsOnly -ErrorAction Stop | Where-Object { $_.IPAddress } | Select-Object -First 1 -ExpandProperty IPAddress; '{0} -> {1} ({2} ms)' -f $n, $a, $sw.ElapsedMilliseconds }
+        catch { Add-Finding FAIL ('DNS cannot resolve {0}.' -f $n); '{0} -> FAILED: {1}' -f $n, $_.Exception.Message }
+    }
+    if ($env:USERDNSDOMAIN) {
+        try { Resolve-DnsName -Name ('_ldap._tcp.dc._msdcs.' + $env:USERDNSDOMAIN) -Type SRV -ErrorAction Stop | Where-Object { $_.NameTarget } | Select-Object -First 5 NameTarget, Port | Format-Table -AutoSize }
+        catch { Add-Finding WARN 'Domain controller DNS records do not resolve. Wrong DNS servers, or off the corporate network.'; 'Domain controller SRV lookup failed.' }
+    }
+}
+Invoke-Check 'Wi-Fi status' {
+    $w = netsh wlan show interfaces 2>&1
+    $w
+    $sig = $w | Select-String -Pattern '^\s*Signal\s*:\s*(\d+)%' | Select-Object -First 1
+    if ($sig) { $v = [int]$sig.Matches[0].Groups[1].Value; if ($v -lt 50) { Add-Finding WARN ('Wi-Fi signal is {0}%. A weak signal looks exactly like a broken network.' -f $v) } }
+}
+Invoke-Check 'Firewall profiles' { Get-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction, DefaultOutboundAction | Format-Table -AutoSize }
+Invoke-Check 'Trace route to 8.8.8.8 (max 12 hops)' { tracert -d -h 12 -w 600 8.8.8.8 }
+Invoke-Check 'Public IP address' {
+    if ($AllowExternalLookups) { 'Public IP: ' + (Invoke-RestMethod -Uri 'https://api.ipify.org' -TimeoutSec 10) } else { 'Skipped (external lookups turned off).' }
+}
+Invoke-Check 'Windows wireless report (last 3 days)' -NeedsAdmin {
+    netsh wlan show wlanreport 2>&1 | Out-Null
+    'Saved by Windows to C:\ProgramData\Microsoft\Windows\WlanReport\wlan-report-latest.html. Open it for a timeline of disconnects.'
+}
+`},
+
+/* ---------------- VPN ---------------- */
+{ id: "vpn", group: "net", name: "VPN", sub: "Won't connect, connects but nothing works",
+  quip: "The VPN says 'Connected'. The VPN has been known to lie.",
+  steps: [
+    ["Confirm internet works without VPN", "If the home internet is broken, the VPN has no chance. Load a public website first."],
+    ["Read the client's error", "Authentication failed = password, MFA or certificate. Timeout = the gateway is unreachable from this network (hotel and guest Wi-Fi love blocking VPNs). Captive portal Wi-Fi needs the login page first."],
+    ["Check MFA and the account", "Expired password, locked account or a new phone without the authenticator app are top causes. Check in the identity portal."],
+    ["Restart the client properly", "Quit the VPN app from the tray, restart its service (or reboot), and connect again. Sleep and hibernate often leave it confused."],
+    ["Connected but nothing works?", "Check routes and DNS: internal names should resolve to internal IPs while connected. <code>Resolve-DnsName intranet.corp.local</code>. Split tunnel or DNS suffix misconfigurations show up here."],
+    ["Check for overlapping home networks", "If the home router uses the same subnet as the office (often 192.168.1.0/24 or 10.0.0.0/24), traffic goes nowhere. Compare ipconfig with the office range."],
+    ["Try another network", "Phone hotspot test. Works there? The home or hotel network is blocking the VPN ports."],
+    ["Reinstall or update the client", "Old clients break after OS updates. Make sure the version matches what IT currently supports."]
+  ],
+  escalate: "Authentication fails for an account that is fine elsewhere, the gateway is down for many users, or the user's VPN profile or certificate needs reissuing.",
+  admin: "Admin lets you see machine-wide VPN profiles and restart VPN services. The script reads services and adapters without it.",
+  ps: String.raw`
+Write-Section 'VPN'
+Invoke-Check 'Windows built-in VPN profiles' {
+    $v = @(Get-VpnConnection -ErrorAction SilentlyContinue) + @(Get-VpnConnection -AllUserConnection -ErrorAction SilentlyContinue)
+    if ($v.Count) { $v | Select-Object Name, ServerAddress, ConnectionStatus, TunnelType, SplitTunneling, AllUserConnection | Format-Table -AutoSize -Wrap } else { 'No built-in Windows VPN profiles (a third-party client may still be in use).' }
+}
+Invoke-Check 'VPN client services and processes' {
+    $pat = 'AnyConnect|Secure Client|GlobalProtect|PanGP|Forti|Pulse|Ivanti|WireGuard|OpenVPN|Zscaler|NetExtender|Check Point|Netskope|WARP|Tailscale|Absolute|NordLayer|SonicWall'
+    $svc = @(Get-Service | Where-Object { $_.DisplayName -match $pat -or $_.Name -match $pat })
+    foreach ($s in $svc) { if ($s.Status -ne 'Running' -and [string]$s.StartType -eq 'Automatic') { Add-Finding WARN ("VPN-related service '{0}' is set to Automatic but is {1}." -f $s.DisplayName, $s.Status) } }
+    if ($svc.Count) { $svc | Select-Object Name, DisplayName, Status, StartType | Format-Table -AutoSize -Wrap } else { 'No known VPN client services found.' }
+    Get-Process | Where-Object { $_.ProcessName -match 'vpn|PanGPA|PanGPS|forti|Pulse|wireguard|openvpn|ZSATray|Zscaler|stAgent|NEGui|csc_ui' } | Select-Object ProcessName, Id, Responding | Format-Table -AutoSize
+}
+Invoke-Check 'Virtual and VPN adapters' {
+    Get-NetAdapter -IncludeHidden -ErrorAction SilentlyContinue | Where-Object { $_.InterfaceDescription -match 'VPN|TAP-|TUN|WireGuard|AnyConnect|Secure Client|PANGP|Fortinet|Juniper|Pulse|Zscaler|Wintun|Tailscale|SonicWall' } | Select-Object Name, InterfaceDescription, Status, MtuSize | Format-Table -AutoSize -Wrap
+}
+Invoke-Check 'Interface MTU' { Get-NetIPInterface -AddressFamily IPv4 | Where-Object { [string]$_.ConnectionState -eq 'Connected' } | Select-Object InterfaceAlias, NlMtu, InterfaceMetric | Format-Table -AutoSize }
+Invoke-Check 'IPv4 routing table' {
+    Get-NetRoute -AddressFamily IPv4 | Where-Object { $_.DestinationPrefix -ne '255.255.255.255/32' -and $_.DestinationPrefix -notlike '224.*' } | Sort-Object RouteMetric | Select-Object DestinationPrefix, NextHop, InterfaceAlias, RouteMetric | Format-Table -AutoSize
+}
+Invoke-Check 'DNS suffixes and per-adapter DNS' {
+    Get-DnsClientGlobalSetting | Select-Object SuffixSearchList | Format-List
+    Get-DnsClient | Where-Object { $_.ConnectionSpecificSuffix } | Select-Object InterfaceAlias, ConnectionSpecificSuffix | Format-Table -AutoSize
+    Get-DnsClientServerAddress -AddressFamily IPv4 | Where-Object { $_.ServerAddresses } | Select-Object InterfaceAlias, ServerAddresses | Format-Table -AutoSize
+}
+Invoke-Check 'Split DNS rules (NRPT)' { $n = @(Get-DnsClientNrptPolicy -ErrorAction SilentlyContinue); if ($n.Count) { $n | Format-Table -AutoSize } else { 'No NRPT rules.' } }
+Invoke-Check 'Public IP address (are we tunnelled?)' {
+    if ($AllowExternalLookups) { 'Public IP: ' + (Invoke-RestMethod -Uri 'https://api.ipify.org' -TimeoutSec 10) } else { 'Skipped (external lookups turned off).' }
+}
+Invoke-Check 'RasClient events (7 days)' { Get-RecentEvents -LogName 'Application' -Provider 'RasClient' -Max 15 -Level @(1, 2, 3, 4) }
+`},
+
+/* ---------------- OUTLOOK ---------------- */
+{ id: "outlook", group: "m365", name: "Outlook & email", sub: "Won't open, not syncing, password prompts",
+  quip: "Outlook isn't crashing. It's just resting its eyes. Permanently.",
+  steps: [
+    ["Check the service first", "Can the user get mail in Outlook on the web (outlook.office.com)? If not, it's the account or the service, not the PC. Check the Microsoft 365 service health page."],
+    ["Look at the status bar", "'Working offline', 'Disconnected' or 'Need password'. File > Office Account shows who is signed in. The wrong account here causes endless prompts."],
+    ["Start in safe mode", "<code>outlook.exe /safe</code>. Works in safe mode? An add-in is the culprit. File > Options > Add-ins > COM Add-ins > Go, and untick them one by one."],
+    ["Check the mailbox file size", "OST files near 50 GB cause slowness and sync failure. Reduce the 'Download email for the past' slider, or archive."],
+    ["Clear stuck credentials", "Credential Manager: remove entries containing <code>MicrosoftOffice</code> or <code>outlook</code>. Then sign out and back in from File > Office Account."],
+    ["Rebuild the OST", "Close Outlook, rename the .ost in <code>%LOCALAPPDATA%\\Microsoft\\Outlook</code>, reopen. It re-downloads the mailbox. Slow on big mailboxes."],
+    ["Create a new profile", "Control Panel > Mail (Microsoft Outlook) > Show Profiles > Add. Set it to 'always use'. Fixes most profile corruption."],
+    ["Repair Office", "Settings > Apps > Microsoft 365 > Modify > Quick Repair (then Online Repair if needed)."],
+    ["Mind which Outlook it is", "New Outlook and classic Outlook are different apps with different settings and add-ins. Confirm which one the user is actually opening."]
+  ],
+  escalate: "Outlook on the web also fails, mail flow problems (bounces, delays) affect several users, or the mailbox needs licensing or permission changes.",
+  admin: "Not needed for the mail checks. Admin helps for an Office repair and for seeing machine-wide add-ins.",
+  ps: String.raw`
+Write-Section 'Outlook and email'
+Invoke-Check 'Office installation' {
+    $c = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' -ErrorAction SilentlyContinue
+    if ($c) { [pscustomobject]@{ Version = $c.VersionToReport; Platform = $c.Platform; Products = $c.ProductReleaseIds; UpdateChannel = $c.UpdateChannel; CDN = $c.CDNBaseUrl } | Format-List }
+    else { 'Click-to-Run Office not found (MSI install, Store app, or not installed).' }
+    $olk = Get-AppxPackage -Name 'Microsoft.OutlookForWindows' -ErrorAction SilentlyContinue
+    if ($olk) { 'New Outlook installed: ' + $olk.Version } else { 'New Outlook not installed for this user.' }
+}
+Invoke-Check 'Outlook process' {
+    $p = @(Get-Process -Name OUTLOOK, olk -ErrorAction SilentlyContinue)
+    if ($p.Count) {
+        if ($p | Where-Object { -not $_.Responding }) { Add-Finding WARN 'Outlook is running but Not Responding.' }
+        $p | Select-Object Name, Id, Responding, @{ n = 'RAM_MB'; e = { [math]::Round($_.WorkingSet64 / 1MB) } }, StartTime | Format-Table -AutoSize
+    } else { 'Outlook is not running.' }
+}
+Invoke-Check 'Outlook profiles' {
+    $k = 'HKCU:\Software\Microsoft\Office\16.0\Outlook'
+    'Default profile: ' + (Get-ItemProperty $k -ErrorAction SilentlyContinue).DefaultProfile
+    Get-ChildItem "$k\Profiles" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty PSChildName
+}
+Invoke-Check 'Mailbox data files (OST/PST)' {
+    $files = @(Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Microsoft\Outlook') -Include *.ost, *.pst -Recurse -ErrorAction SilentlyContinue)
+    $files += @(Get-ChildItem (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Outlook Files') -Filter *.pst -ErrorAction SilentlyContinue)
+    foreach ($f in $files) { if ($f.Length -gt 40GB) { Add-Finding WARN ('{0} is {1:N1} GB. Outlook data files get grumpy near 50 GB.' -f $f.Name, ($f.Length / 1GB)) } }
+    if ($files.Count) { $files | Select-Object FullName, @{ n = 'SizeGB'; e = { [math]::Round($_.Length / 1GB, 2) } }, LastWriteTime | Format-Table -AutoSize -Wrap } else { 'No OST/PST files found in the usual places.' }
+}
+Invoke-Check 'Outlook COM add-ins' {
+    $rows = @(foreach ($root in 'HKCU:\Software\Microsoft\Office\Outlook\Addins', 'HKLM:\Software\Microsoft\Office\Outlook\Addins', 'HKLM:\Software\WOW6432Node\Microsoft\Office\Outlook\Addins') {
+        Get-ChildItem $root -ErrorAction SilentlyContinue | ForEach-Object { $p = Get-ItemProperty $_.PSPath; [pscustomobject]@{ AddIn = $_.PSChildName; Name = $p.FriendlyName; LoadBehavior = $p.LoadBehavior; Hive = ($root -split ':')[0] } }
+    })
+    if ($rows.Count) { $rows | Format-Table -AutoSize -Wrap; 'LoadBehavior: 3 = loads at startup, 0 or 2 = not loading, 9 or 16 = on demand.' } else { 'No COM add-ins registered.' }
+    if (Test-Path 'HKCU:\Software\Microsoft\Office\16.0\Outlook\Resiliency\DisabledItems') { Add-Finding INFO 'Outlook has disabled add-ins after crashes (Resiliency\DisabledItems).' }
+}
+Invoke-Check 'Email domain DNS and Autodiscover' {
+    $dom = $EmailDomain
+    if (-not $dom) { $upn = whoami /upn 2>$null; if ($upn -match '@(.+)$') { $dom = $Matches[1].Trim() } }
+    if (-not $dom) { 'No email domain known. Set $EmailDomain at the top of the script.'; return }
+    'Email domain: ' + $dom
+    try { Resolve-DnsName -Name $dom -Type MX -ErrorAction Stop | Where-Object { $_.NameExchange } | Select-Object NameExchange, Preference | Format-Table -AutoSize } catch { Add-Finding WARN ('No MX record found for {0}.' -f $dom) }
+    try { Resolve-DnsName -Name ('autodiscover.' + $dom) -ErrorAction Stop | Select-Object -First 3 Name, Type, NameHost, IPAddress | Format-Table -AutoSize } catch { Add-Finding WARN ('autodiscover.{0} does not resolve. New Outlook profiles may fail to set up.' -f $dom) }
+}
+Invoke-Check 'Microsoft 365 mail endpoints (TCP 443)' {
+    foreach ($h in 'outlook.office365.com', 'outlook.office.com', 'login.microsoftonline.com', 'autodiscover-s.outlook.com') {
+        $ok = Test-TcpPort $h 443
+        if (-not $ok) { Add-Finding FAIL ('Cannot reach {0} on port 443.' -f $h) }
+        [pscustomobject]@{ Endpoint = $h; Port443 = $ok }
+    }
+}
+Invoke-Check 'Outlook crashes and hangs (14 days)' { Get-AppCrashes -Days 14 -Pattern 'outlook|olk' | Format-Table -AutoSize -Wrap }
+Invoke-Check 'Outlook application log (7 days)' { Get-RecentEvents -LogName Application -Provider 'Outlook' -Max 20 -Level @(1, 2, 3) }
+`},
+
+/* ---------------- TEAMS ---------------- */
+{ id: "teams", group: "m365", name: "Teams, audio & video", sub: "No sound, mic not working, camera black",
+  quip: "\"Can you hear me?\" has been asked more times than any question in human history. Let's make it the last.",
+  steps: [
+    ["Check the obvious hardware", "Mute switch on the headset, privacy shutter on the camera, the F-key camera or mic kill switch, the right USB port. Bluetooth headsets have separate 'headset' and 'stereo' modes."],
+    ["Check Teams' own device settings", "Teams > Settings > Devices. The selected speaker, mic and camera must be the ones in use. Make a test call there."],
+    ["Check Windows privacy settings", "Settings > Privacy & security > Camera and Microphone. 'Let apps access' and 'Let desktop apps access' must be On."],
+    ["Check Windows sound settings", "Settings > System > Sound: correct output and input selected, levels up, input meter moving when the user talks."],
+    ["Find the device hog", "Only one app can own a camera at a time in many cases. Close Zoom, Webex, the camera app, and any OBS or virtual camera tools."],
+    ["Clear the Teams cache", "Quit Teams fully. New Teams: Settings > Apps > Microsoft Teams > Advanced options > Reset. Classic Teams: delete <code>%APPDATA%\\Microsoft\\Teams</code>."],
+    ["Restart the audio services", "<code>Restart-Service Audiosrv</code> (admin). Or just reboot, which also fixes Bluetooth audio sulking."],
+    ["Update or reinstall drivers", "Device Manager > Sound, video and game controllers / Cameras. Dock and headset firmware updates help too."],
+    ["Check the network for call quality", "Robotic audio and frozen video are network, not hardware. Wired beats Wi-Fi, and VPN tunnelling of Teams media makes it worse."]
+  ],
+  escalate: "The device is missing from Device Manager entirely, call quality is bad for a whole site, or Teams policies (meeting or calling) need changing.",
+  admin: "Admin is needed to restart audio services and reinstall drivers. The script reads devices and privacy settings without it.",
+  ps: String.raw`
+Write-Section 'Teams, audio and video'
+Invoke-Check 'Teams versions' {
+    $n = Get-AppxPackage -Name MSTeams -ErrorAction SilentlyContinue
+    if ($n) { 'New Teams: ' + $n.Version } else { 'New Teams (MSTeams) not installed for this user.' }
+    $classic = Join-Path $env:LOCALAPPDATA 'Microsoft\Teams\current\Teams.exe'
+    if (Test-Path $classic) { Add-Finding INFO 'Classic Teams is still installed. It is retired; remove it so nobody launches the wrong one.'; 'Classic Teams: ' + (Get-Item $classic).VersionInfo.ProductVersion }
+    Get-Process -Name ms-teams, Teams -ErrorAction SilentlyContinue | Select-Object Name, Id, Responding, @{ n = 'RAM_MB'; e = { [math]::Round($_.WorkingSet64 / 1MB) } } | Format-Table -AutoSize
+}
+Invoke-Check 'Teams cache size' { 'New Teams cache: {0} GB' -f (Get-FolderSizeGB (Join-Path $env:LOCALAPPDATA 'Packages\MSTeams_8wekyb3d8bbwe\LocalCache')) }
+Invoke-Check 'Audio services' {
+    $s = @(Get-Service -Name Audiosrv, AudioEndpointBuilder -ErrorAction SilentlyContinue)
+    foreach ($x in $s) { if ($x.Status -ne 'Running') { Add-Finding FAIL ('Audio service {0} is {1}.' -f $x.Name, $x.Status) } }
+    $s | Select-Object Name, Status, StartType | Format-Table -AutoSize
+}
+Invoke-Check 'Audio endpoints (speakers and microphones)' { Get-PnpDevice -Class AudioEndpoint -PresentOnly -ErrorAction Stop | Sort-Object FriendlyName | Select-Object Status, FriendlyName | Format-Table -AutoSize -Wrap }
+Invoke-Check 'Sound hardware' { Get-CimInstance -ClassName Win32_SoundDevice | Select-Object Name, Manufacturer, Status | Format-Table -AutoSize -Wrap }
+Invoke-Check 'Cameras' {
+    $cams = @(Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.Class -in 'Camera', 'Image' })
+    if ($cams.Count -eq 0) { Add-Finding WARN 'No camera detected. Check the privacy shutter, the cable, or the camera kill-switch key.' }
+    foreach ($c in $cams) { if ($c.Status -ne 'OK') { Add-Finding WARN ("Camera '{0}' has status {1}." -f $c.FriendlyName, $c.Status) } }
+    $cams | Select-Object Status, Class, FriendlyName | Format-Table -AutoSize -Wrap
+}
+Invoke-Check 'Privacy: microphone and camera access' {
+    foreach ($cap in 'microphone', 'webcam') {
+        foreach ($hive in 'HKLM', 'HKCU') {
+            $k = $hive + ':\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\' + $cap
+            $v = (Get-ItemProperty $k -ErrorAction SilentlyContinue).Value
+            $np = (Get-ItemProperty (Join-Path $k 'NonPackaged') -ErrorAction SilentlyContinue).Value
+            if ($v -eq 'Deny' -or $np -eq 'Deny') { Add-Finding FAIL ('{0} access is blocked in Windows privacy settings ({1}).' -f $cap, $hive) }
+            [pscustomobject]@{ Device = $cap; Scope = $hive; StoreApps = $v; DesktopApps = $np }
+        }
+    }
+}
+Invoke-Check 'Who is using the camera or mic right now' {
+    $rows = @(foreach ($cap in 'webcam', 'microphone') {
+        $base = 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\' + $cap
+        Get-ChildItem $base -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
+            $p = Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue
+            if ($p.LastUsedTimeStart -and $p.LastUsedTimeStop -eq 0) { [pscustomobject]@{ Device = $cap; InUseBy = ($_.PSChildName -replace '#', '\') } }
+        }
+    })
+    if ($rows.Count) { $rows | Format-Table -AutoSize -Wrap } else { 'Nothing is holding the camera or microphone right now.' }
+}
+Invoke-Check 'Other meeting apps running' { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(Zoom|CiscoCollabHost|webex|atmgr|Skype|lync|slack|Discord|obs64|Camo|WindowsCamera)$' } | Select-Object ProcessName, Id | Format-Table -AutoSize }
+Invoke-Check 'Teams endpoints (TCP 443)' {
+    foreach ($h in 'teams.microsoft.com', 'teams.cloud.microsoft', 'login.microsoftonline.com') {
+        $ok = Test-TcpPort $h 443
+        if (-not $ok) { Add-Finding FAIL ('Cannot reach {0} on port 443.' -f $h) }
+        [pscustomobject]@{ Endpoint = $h; Port443 = $ok }
+    }
+    'Call media also wants UDP 3478-3481 to Microsoft. This script cannot test UDP; poor call quality with working TCP points there.'
+}
+`},
+
+/* ---------------- ONEDRIVE ---------------- */
+{ id: "onedrive", group: "m365", name: "OneDrive & SharePoint sync", sub: "Sync stuck, red X, files missing",
+  quip: "Your files are safe in the cloud. Which cloud, and whether it's raining, is what we're here to find out.",
+  steps: [
+    ["Check the cloud icon", "Taskbar cloud: paused, signed out, red X or 'processing changes'. Click it and read the actual message before doing anything clever."],
+    ["Check they are signed in to the right account", "OneDrive Settings > Account. Personal and work accounts mixed up is common, as is a sign-in that expired."],
+    ["Check free space", "Low disk space stops sync. Files On-Demand ('Free up space') helps a lot."],
+    ["Look for problem files", "Paths over 400 characters, names like <code>CON</code> or <code>.lock</code>, files open in other apps, and huge numbers of files (300,000+) all stall sync."],
+    ["Pause and resume, then restart", "Pause syncing, resume. Still stuck? Quit OneDrive from the tray and start it again."],
+    ["Check the file in the browser", "Open OneDrive/SharePoint on the web. If the file is there, sync is the problem. If it's not, check the recycle bin and version history before panicking."],
+    ["Reset OneDrive", "<code>%LOCALAPPDATA%\\Microsoft\\OneDrive\\onedrive.exe /reset</code>, then start it again if it doesn't reopen. It resyncs everything; no files are deleted, but large libraries take time."],
+    ["Re-sync the library", "For SharePoint/Teams libraries: Settings > Account > Stop sync on that library, then Sync again from the browser."]
+  ],
+  escalate: "Files are missing from the web too, a whole team's library is affected, or storage quota or sharing policy changes are needed.",
+  admin: "Not needed. OneDrive runs per user, and so does this check.",
+  ps: String.raw`
+Write-Section 'OneDrive and SharePoint sync'
+Invoke-Check 'OneDrive client' {
+    $exe = @((Join-Path $env:LOCALAPPDATA 'Microsoft\OneDrive\OneDrive.exe'), (Join-Path $env:ProgramFiles 'Microsoft OneDrive\OneDrive.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($exe) { 'OneDrive: {0}  ({1})' -f (Get-Item $exe).VersionInfo.ProductVersion, $exe } else { Add-Finding WARN 'OneDrive client not found.' }
+    $p = Get-Process -Name OneDrive -ErrorAction SilentlyContinue
+    if (-not $p) { Add-Finding WARN 'OneDrive is not running. Nothing syncs while it sleeps.' } else { 'OneDrive is running (PID {0}).' -f (@($p)[0].Id) }
+}
+Invoke-Check 'Signed-in accounts' {
+    Get-ChildItem 'HKCU:\Software\Microsoft\OneDrive\Accounts' -ErrorAction SilentlyContinue | ForEach-Object {
+        $p = Get-ItemProperty $_.PSPath
+        if ($p.UserEmail -or $p.UserFolder) { [pscustomobject]@{ Account = $_.PSChildName; Email = $p.UserEmail; Folder = $p.UserFolder; Name = $p.DisplayName } }
+    } | Format-Table -AutoSize -Wrap
+}
+Invoke-Check 'Synced SharePoint and Teams libraries' {
+    Get-ChildItem 'HKCU:\Software\Microsoft\OneDrive\Accounts\Business*\Tenants\*' -ErrorAction SilentlyContinue | ForEach-Object { '>> ' + $_.PSChildName; (Get-Item $_.PSPath).Property }
+}
+Invoke-Check 'Known Folder Move (where Desktop and Documents live)' {
+    $u = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders'
+    [pscustomobject]@{ Desktop = $u.Desktop; Documents = $u.Personal; Pictures = $u.'My Pictures' } | Format-List
+}
+Invoke-Check 'Files that break sync rules' {
+    $roots = @(Get-ChildItem 'HKCU:\Software\Microsoft\OneDrive\Accounts' -ErrorAction SilentlyContinue | ForEach-Object { (Get-ItemProperty $_.PSPath).UserFolder } | Where-Object { $_ -and (Test-Path $_) })
+    if ($roots.Count -eq 0) { 'No OneDrive folder found.'; return }
+    foreach ($r in $roots) {
+        Write-Host ('      scanning ' + $r + ' (big folders take a while)')
+        $items = @(Get-ChildItem -LiteralPath $r -Recurse -Force -ErrorAction SilentlyContinue)
+        $long = @($items | Where-Object { $_.FullName.Length -gt 400 })
+        $bad = @($items | Where-Object { $_.Name -match '^(CON|PRN|AUX|NUL|COM\d|LPT\d)(\..*)?$|^\.lock$|_vti_|^\s|\s$' })
+        if ($items.Count -gt 300000) { Add-Finding WARN ('{0} holds {1:N0} items. Sync slows to a crawl beyond about 300,000.' -f $r, $items.Count) }
+        if ($long.Count) { Add-Finding WARN ('{0} item(s) exceed the 400-character path limit.' -f $long.Count) }
+        if ($bad.Count) { Add-Finding WARN ('{0} item(s) have names OneDrive refuses to sync.' -f $bad.Count) }
+        [pscustomobject]@{ Folder = $r; Items = $items.Count; PathTooLong = $long.Count; BadNames = $bad.Count } | Format-List
+        ($long + $bad) | Select-Object -First 20 FullName | Format-Table -AutoSize -Wrap
+    }
+}
+Invoke-Check 'OneDrive policies' {
+    $any = $false
+    foreach ($k in 'HKLM:\SOFTWARE\Policies\Microsoft\OneDrive', 'HKCU:\SOFTWARE\Policies\Microsoft\OneDrive') { if (Test-Path $k) { $any = $true; '>> ' + $k; Get-ItemProperty $k | Select-Object * -ExcludeProperty PS* | Format-List } }
+    if (-not $any) { 'No OneDrive policies applied.' }
+}
+Invoke-Check 'Free space on C:' {
+    $d = Get-CimInstance -ClassName Win32_LogicalDisk -Filter "DeviceID='C:'"
+    $gb = [math]::Round($d.FreeSpace / 1GB, 1)
+    if ($gb -lt 10) { Add-Finding WARN ('Only {0} GB free on C:. OneDrive stalls when the disk is nearly full.' -f $gb) }
+    'C: free: {0} GB of {1} GB' -f $gb, [math]::Round($d.Size / 1GB)
+}
+Invoke-Check 'OneDrive endpoints (TCP 443)' {
+    foreach ($h in 'login.microsoftonline.com', 'g.live.com', 'oneclient.sfx.ms', 'onedrive.live.com') {
+        $ok = Test-TcpPort $h 443
+        if (-not $ok) { Add-Finding FAIL ('Cannot reach {0} on port 443.' -f $h) }
+        [pscustomobject]@{ Endpoint = $h; Port443 = $ok }
+    }
+}
+`},
+
+/* ---------------- OFFICE ---------------- */
+{ id: "office", group: "m365", name: "Office apps, activation & sign-in", sub: "Unlicensed product, endless sign-in loop",
+  quip: "\"Unlicensed Product\" in the title bar: the Office equivalent of a parking ticket on a car you own.",
+  steps: [
+    ["Check who is signed in", "File > Account in Word or Excel. The account must be the work account that has the licence, not a personal Microsoft account."],
+    ["Check the licence exists", "In the Microsoft 365 admin center (or ask whoever can) confirm the user has an Office-including licence assigned."],
+    ["Sign out everywhere, then back in", "Sign out in File > Account, close all Office apps, open one, sign in again."],
+    ["Clear cached credentials", "Credential Manager: remove <code>MicrosoftOffice16_Data</code> entries. Also Settings > Accounts > Access work or school: confirm the account isn't in a broken state."],
+    ["Check device registration", "<code>dsregcmd /status</code>: on Entra-joined PCs, <code>AzureAdPrt : YES</code> means single sign-on works. NO explains endless prompts."],
+    ["Update Office", "File > Account > Update Options > Update Now. Old builds lose activation and sign-in compatibility."],
+    ["Repair Office", "Settings > Apps > Microsoft 365 > Modify > Quick Repair, then Online Repair if needed."],
+    ["Mind the device limit", "Users can activate Office on 5 PCs. Old machines need signing out at account.microsoft.com or the admin portal."]
+  ],
+  escalate: "The licence is missing, the tenant has conditional access blocks, or activation fails for many users at once.",
+  admin: "Admin is needed for repair and reinstall. The license checks here run as the user, which is where the problem lives anyway.",
+  ps: String.raw`
+Write-Section 'Office apps, activation and sign-in'
+Invoke-Check 'Office Click-to-Run configuration' {
+    $c = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' -ErrorAction SilentlyContinue
+    if ($c) { $c | Select-Object VersionToReport, Platform, ProductReleaseIds, UpdateChannel, CDNBaseUrl, SharedComputerLicensing, UpdatesEnabled | Format-List }
+    else { Add-Finding INFO 'Click-to-Run Office not found. MSI Office or not installed.'; 'Not found.' }
+}
+Invoke-Check 'Office signed-in identities' {
+    $r = @(Get-ChildItem 'HKCU:\Software\Microsoft\Office\16.0\Common\Identity\Identities' -ErrorAction SilentlyContinue | ForEach-Object { $p = Get-ItemProperty $_.PSPath; [pscustomobject]@{ Email = $p.EmailAddress; Provider = $p.ProviderId; Name = $p.FriendlyName } })
+    if ($r.Count -eq 0) { Add-Finding WARN 'No account is signed in to Office for this user.' }
+    if (($r | Where-Object { $_.Provider -match 'LiveId' }) -and -not ($r | Where-Object { $_.Provider -match 'ADAL|OrgId' })) { Add-Finding INFO 'Only a personal Microsoft account is signed in to Office, no work account.' }
+    $r | Format-Table -AutoSize -Wrap
+}
+Invoke-Check 'Office licensing (subscription)' {
+    $k = 'HKCU:\Software\Microsoft\Office\16.0\Common\Licensing\LicensingNext'
+    if (Test-Path $k) { Get-ItemProperty $k | Select-Object * -ExcludeProperty PS* | Format-List } else { 'No subscription licensing data for this user.' }
+    foreach ($o in (Join-Path $env:ProgramFiles 'Microsoft Office\Office16\OSPP.VBS'), (Join-Path ([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')) 'Microsoft Office\Office16\OSPP.VBS')) {
+        if ($o -and (Test-Path $o)) { 'Volume/retail licences (ospp.vbs):'; cscript.exe //nologo $o /dstatus 2>&1; break }
+    }
+}
+Invoke-Check 'Device registration and SSO (dsregcmd)' {
+    $d = dsregcmd /status
+    $d | Select-String -Pattern 'AzureAdJoined|DomainJoined|WorkplaceJoined|TenantName|AzureAdPrt |AzureAdPrtUpdateTime|DeviceAuthStatus|WamDefaultSet' | ForEach-Object { $_.Line.Trim() }
+    if (($d -match 'AzureAdJoined : YES') -and ($d -match 'AzureAdPrt : NO')) { Add-Finding WARN 'Entra-joined but no Primary Refresh Token (AzureAdPrt : NO). Expect sign-in prompts and SSO failures.' }
+}
+Invoke-Check 'Office credentials in Credential Manager (names only)' { cmdkey /list | Select-String -Pattern 'MicrosoftOffice|msteams|OneDrive|ADAL|microsoftonline' | ForEach-Object { $_.Line.Trim() } }
+Invoke-Check 'Office app crashes (14 days)' {
+    $pat = 'winword|excel|powerpnt|outlook|onenote|msaccess|mspub|visio|winproj'
+    if ($AppName) { $pat = [regex]::Escape($AppName) }
+    Get-AppCrashes -Days 14 -Pattern $pat | Format-Table -AutoSize -Wrap
+}
+Invoke-Check 'Office endpoints (TCP 443)' {
+    foreach ($h in 'login.microsoftonline.com', 'officeclient.microsoft.com', 'officecdn.microsoft.com', 'ols.officeapps.live.com') {
+        $ok = Test-TcpPort $h 443
+        if (-not $ok) { Add-Finding FAIL ('Cannot reach {0} on port 443.' -f $h) }
+        [pscustomobject]@{ Endpoint = $h; Port443 = $ok }
+    }
+}
+`},
+
+/* ---------------- SLOW PC ---------------- */
+{ id: "slow", group: "machine", name: "Slow PC & performance", sub: "Everything takes forever, fans screaming",
+  quip: "The PC isn't slow. It's contemplating its own mortality. Let's find out why.",
+  steps: [
+    ["Ask when it's slow", "Always, after login, only in one app, or only on battery? 'Since yesterday' points at an update, a new app, or a full disk."],
+    ["Reboot (properly)", "Fast Startup means 'Shut down' isn't a real restart. Use Restart. Uptime of weeks is a performance problem on its own."],
+    ["Open Task Manager", "Ctrl+Shift+Esc. Sort by CPU, Memory and Disk. 100% disk on an old HDD, or memory over 90%, explains most complaints."],
+    ["Trim startup apps", "Task Manager > Startup apps. Disable the junk (updaters, chat apps nobody uses). Don't disable security software."],
+    ["Check free disk space", "Under ~10% free, Windows slows down and updates fail. See the Disk space guide."],
+    ["Check power mode and battery", "Settings > System > Power: 'Best power efficiency' throttles the CPU. A worn battery can also force low power. The battery report shows its real capacity."],
+    ["Check for malware and AV scans", "A full antivirus scan running during the day feels exactly like a broken PC. Check the security app's status."],
+    ["Check the browser", "40 tabs and 12 extensions is a memory leak with a user interface. Edge and Chrome have their own Task Manager (Shift+Esc)."],
+    ["Check hardware age", "Spinning disk, 4 GB or 8 GB RAM, or a 7-year-old CPU running modern Teams and Outlook: some problems are a purchase order, not a fix."]
+  ],
+  escalate: "A disk reports bad health, the hardware is below the company standard, or the slowdown follows a company-wide update or agent rollout.",
+  admin: "Admin isn't needed for these reads. It helps for disk-health details and stopping misbehaving services.",
+  ps: String.raw`
+Write-Section 'Slow PC and performance'
+Invoke-Check 'CPU' {
+    $c = @(Get-CimInstance -ClassName Win32_Processor)
+    $load = [math]::Round(($c | Measure-Object -Property LoadPercentage -Average).Average)
+    if ($load -gt 85) { Add-Finding WARN ('CPU load is {0}% right now.' -f $load) }
+    $c | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed, CurrentClockSpeed, LoadPercentage | Format-List
+}
+Invoke-Check 'Memory' {
+    $os = Get-CimInstance -ClassName Win32_OperatingSystem
+    $tot = [math]::Round($os.TotalVisibleMemorySize / 1MB, 1); $free = [math]::Round($os.FreePhysicalMemory / 1MB, 1)
+    $pct = [math]::Round((1 - ($os.FreePhysicalMemory / $os.TotalVisibleMemorySize)) * 100)
+    if ($pct -ge 90) { Add-Finding WARN ('Memory is {0}% used. Something is hoarding RAM; see the top processes.' -f $pct) }
+    if ($tot -lt 7.5) { Add-Finding INFO ('Only {0} GB of RAM. Teams, a browser and Outlook will eat that for breakfast.' -f $tot) }
+    [pscustomobject]@{ TotalGB = $tot; FreeGB = $free; UsedPercent = $pct } | Format-List
+}
+Invoke-Check 'CPU right now (5-second sample, top 10)' {
+    $before = @{}; foreach ($p in Get-Process) { if ($p.CPU -ne $null) { $before[$p.Id] = $p.CPU } }
+    Start-Sleep -Seconds 5
+    $n = [Environment]::ProcessorCount
+    $rows = @(foreach ($p in Get-Process) { if ($p.CPU -ne $null -and $before.ContainsKey($p.Id)) { [pscustomobject]@{ Name = $p.Name; Id = $p.Id; CPUPercent = [math]::Round((($p.CPU - $before[$p.Id]) / 5 / $n) * 100, 1) } } })
+    $rows | Sort-Object CPUPercent -Descending | Select-Object -First 10 | Format-Table -AutoSize
+}
+Invoke-Check 'Top 15 processes by memory' { Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 15 Name, Id, @{ n = 'RAM_MB'; e = { [math]::Round($_.WorkingSet64 / 1MB) } }, @{ n = 'CPU_s'; e = { [math]::Round($_.CPU, 1) } } | Format-Table -AutoSize }
+Invoke-Check 'Startup programs' { Get-CimInstance -ClassName Win32_StartupCommand | Select-Object Name, Command, Location, User | Format-Table -AutoSize -Wrap }
+Invoke-Check 'Physical disks (type and health)' {
+    $d = @(Get-PhysicalDisk -ErrorAction Stop)
+    foreach ($x in $d) {
+        if ([string]$x.HealthStatus -ne 'Healthy') { Add-Finding FAIL ("Disk '{0}' health is {1}. Back up now, ask questions later." -f $x.FriendlyName, $x.HealthStatus) }
+        if ([string]$x.MediaType -eq 'HDD') { Add-Finding INFO ("Disk '{0}' is a spinning hard drive. An SSD is the single best speed upgrade." -f $x.FriendlyName) }
+    }
+    $d | Select-Object FriendlyName, MediaType, BusType, HealthStatus, OperationalStatus, @{ n = 'SizeGB'; e = { [math]::Round($_.Size / 1GB) } } | Format-Table -AutoSize
+}
+Invoke-Check 'Power plan' { powercfg /getactivescheme }
+Invoke-Check 'Battery' {
+    $b = @(Get-CimInstance -ClassName Win32_Battery)
+    if ($b.Count -eq 0) { 'No battery (desktop PC).'; return }
+    $b | Select-Object Name, EstimatedChargeRemaining, BatteryStatus | Format-Table -AutoSize
+    $out = Join-Path $ReportDir ('BatteryReport_{0}_{1}.html' -f $env:COMPUTERNAME, $Stamp)
+    powercfg /batteryreport /output $out 2>&1 | Out-Null
+    if (Test-Path $out) { 'Battery health report saved: ' + $out + '  (compare Design Capacity with Full Charge Capacity)' }
+}
+Invoke-Check 'Antivirus' {
+    Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct -ErrorAction SilentlyContinue | Select-Object displayName, productState | Format-Table -AutoSize
+    try { Get-MpComputerStatus -ErrorAction Stop | Select-Object AMRunningMode, RealTimeProtectionEnabled, AntivirusSignatureLastUpdated, QuickScanEndTime, FullScanEndTime | Format-List } catch { 'Defender status not available: ' + $_.Exception.Message }
+}
+Invoke-Check 'Resource exhaustion warnings (14 days)' { Get-RecentEvents -LogName System -Provider 'Microsoft-Windows-Resource-Exhaustion-Detector' -Max 10 -Days 14 }
+`},
+
+/* ---------------- DISK ---------------- */
+{ id: "disk", group: "machine", name: "Disk space", sub: "Low disk warning, C: drive full",
+  quip: "C: is full. Somewhere, a 40 GB folder called 'New folder (3)' is laughing at us.",
+  steps: [
+    ["Measure first", "Settings > System > Storage shows what is using space by category. Note the free space before you start so you can show the result."],
+    ["Empty the easy stuff", "Recycle Bin, Downloads (ask first!), and <code>%TEMP%</code>. Downloads is where installers go to retire."],
+    ["Run Storage Sense / Disk Cleanup", "Settings > System > Storage > Cleanup recommendations, or <code>cleanmgr</code> > 'Clean up system files' (admin) for old update files."],
+    ["Use OneDrive Files On-Demand", "Right-click big synced folders > 'Free up space'. Files stay visible and download when opened."],
+    ["Find the big files", "The script lists files over 1 GB in the profile. Old PSTs, ISO files, videos and VM disks are the usual offenders."],
+    ["Check hibernation and page file", "<code>hiberfil.sys</code> is roughly 40% of RAM. On desktops that never hibernate, <code>powercfg /h off</code> (admin) frees it."],
+    ["Check restore points", "System Protection can use a lot of space. Reduce the max usage in System Properties > System Protection (admin)."],
+    ["Uninstall what nobody uses", "Settings > Apps > Installed apps, sorted by size. Games on work laptops happen more than you'd think."]
+  ],
+  escalate: "The disk is simply too small for the job (a 128 GB SSD with a full profile), or data must be moved to a share or archive the user can't create.",
+  admin: "Admin adds shadow copy storage and the Windows component store size. Cleaning system files also needs admin.",
+  ps: String.raw`
+Write-Section 'Disk space'
+Invoke-Check 'Local drives' {
+    $d = @(Get-CimInstance -ClassName Win32_LogicalDisk -Filter 'DriveType=3')
+    foreach ($x in $d) {
+        if (-not $x.Size) { continue }
+        $pct = [math]::Round($x.FreeSpace / $x.Size * 100, 1); $gb = [math]::Round($x.FreeSpace / 1GB, 1)
+        if ($pct -lt 10 -or $gb -lt 10) { Add-Finding FAIL ('Drive {0} has {1} GB free ({2}%). Windows gets weird below about 10%.' -f $x.DeviceID, $gb, $pct) }
+        elseif ($pct -lt 20) { Add-Finding WARN ('Drive {0} has {1} GB free ({2}%). Getting tight.' -f $x.DeviceID, $gb, $pct) }
+    }
+    $d | Select-Object DeviceID, VolumeName, FileSystem, @{ n = 'SizeGB'; e = { [math]::Round($_.Size / 1GB, 1) } }, @{ n = 'FreeGB'; e = { [math]::Round($_.FreeSpace / 1GB, 1) } }, @{ n = 'FreePct'; e = { if ($_.Size) { [math]::Round($_.FreeSpace / $_.Size * 100, 1) } } } | Format-Table -AutoSize
+}
+Invoke-Check 'The usual suspects (folder sizes)' {
+    $list = @(
+        @('User temp', $env:TEMP),
+        @('Downloads', (Join-Path $env:USERPROFILE 'Downloads')),
+        @('Desktop', [Environment]::GetFolderPath('Desktop')),
+        @('Documents', [Environment]::GetFolderPath('MyDocuments')),
+        @('Outlook data', (Join-Path $env:LOCALAPPDATA 'Microsoft\Outlook')),
+        @('Teams cache', (Join-Path $env:LOCALAPPDATA 'Packages\MSTeams_8wekyb3d8bbwe\LocalCache')),
+        @('Windows Temp', (Join-Path $env:SystemRoot 'Temp')),
+        @('Windows Update downloads', (Join-Path $env:SystemRoot 'SoftwareDistribution\Download')),
+        @('Recycle Bin (C:)', 'C:\$Recycle.Bin')
+    )
+    $list | ForEach-Object { Write-Host ('      measuring ' + $_[0]); [pscustomobject]@{ Location = $_[0]; SizeGB = (Get-FolderSizeGB $_[1]); Path = $_[1] } } | Sort-Object SizeGB -Descending | Format-Table -AutoSize -Wrap
+    'Sizes can be low where this account cannot read everything (Windows Temp, Recycle Bin). Run as admin for fuller numbers.'
+}
+Invoke-Check 'Big files in the user profile (over 1 GB)' {
+    Write-Host '      scanning the profile, grab a coffee'
+    $big = @(Get-ChildItem -LiteralPath $env:USERPROFILE -Recurse -Force -File -ErrorAction SilentlyContinue | Where-Object { $_.Length -gt 1GB } | Sort-Object Length -Descending | Select-Object -First 25)
+    if ($big.Count) { $big | Select-Object @{ n = 'SizeGB'; e = { [math]::Round($_.Length / 1GB, 2) } }, LastWriteTime, FullName | Format-Table -AutoSize -Wrap } else { 'No files over 1 GB in the profile.' }
+}
+Invoke-Check 'Page file and hibernation file' {
+    Get-ChildItem -Path 'C:\' -Force -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -in 'pagefile.sys', 'hiberfil.sys', 'swapfile.sys' } | Select-Object Name, @{ n = 'SizeGB'; e = { [math]::Round($_.Length / 1GB, 1) } } | Format-Table -AutoSize
+}
+Invoke-Check 'Restore point (shadow copy) storage' -NeedsAdmin { vssadmin list shadowstorage 2>&1 }
+Invoke-Check 'Windows component store (WinSxS) analysis' -NeedsAdmin { Write-Host '      DISM analysis can take a few minutes'; Dism.exe /Online /Cleanup-Image /AnalyzeComponentStore }
+`},
+
+/* ---------------- WINDOWS UPDATE ---------------- */
+{ id: "updates", group: "machine", name: "Windows Update", sub: "Updates failing, stuck, or 'restart required' forever",
+  quip: "Windows Update: the only thing in IT that's both always running and never finished.",
+  steps: [
+    ["Check what it's actually saying", "Settings > Windows Update. Note the exact error code (0x8...). The code is the whole story; Google it with the KB number."],
+    ["Restart first", "A pending reboot blocks the next round of updates. Restart, not Shut down."],
+    ["Check free space", "Feature updates need 20 GB or more free. Low disk is the top cause of mysterious failures."],
+    ["Run the troubleshooter", "Settings > System > Troubleshoot > Other troubleshooters > Windows Update (or 'Get Help' on Windows 11)."],
+    ["Check it's managed", "If WSUS, Intune or Group Policy controls updates, 'Check for updates' may show nothing or be greyed out by design. The script shows these policies."],
+    ["Reset Windows Update components (admin)", "Stop <code>wuauserv</code>, <code>bits</code> and <code>cryptsvc</code>; rename <code>C:\\Windows\\SoftwareDistribution</code> and <code>System32\\catroot2</code>; start the services again."],
+    ["Repair the system image (admin)", "<code>DISM /Online /Cleanup-Image /RestoreHealth</code> then <code>sfc /scannow</code>."],
+    ["Install the update manually", "Download the KB from the Microsoft Update Catalog and run it. Gives a clearer error if it still fails."]
+  ],
+  escalate: "Updates are blocked by policy, the same KB fails on many PCs, or DISM/SFC can't repair the system.",
+  admin: "Reading update history works without admin. Resetting components, DISM and SFC need admin.",
+  ps: String.raw`
+Write-Section 'Windows Update'
+Invoke-Check 'Windows version' {
+    $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+    '{0} {1}  build {2}.{3}' -f $cv.ProductName, $cv.DisplayVersion, $cv.CurrentBuild, $cv.UBR
+    'Note: Windows 11 still reports ProductName as Windows 10 in the registry. Build 22000 or higher = Windows 11.'
+}
+Invoke-Check 'Recently installed updates' {
+    $h = @(Get-HotFix | Where-Object { $_.InstalledOn } | Sort-Object InstalledOn -Descending)
+    if ($h.Count -and $h[0].InstalledOn -lt (Get-Date).AddDays(-45)) { Add-Finding WARN ('Last update installed {0:yyyy-MM-dd}, more than 45 days ago.' -f $h[0].InstalledOn) }
+    $h | Select-Object -First 12 HotFixID, Description, InstalledOn | Format-Table -AutoSize
+}
+Invoke-Check 'Update history (last 25 attempts)' {
+    $session = New-Object -ComObject Microsoft.Update.Session
+    $searcher = $session.CreateUpdateSearcher()
+    $total = $searcher.GetTotalHistoryCount()
+    if ($total -eq 0) { 'No update history.'; return }
+    $map = @{ 0 = 'NotStarted'; 1 = 'InProgress'; 2 = 'Succeeded'; 3 = 'SucceededWithErrors'; 4 = 'Failed'; 5 = 'Aborted' }
+    $rows = @(foreach ($e in $searcher.QueryHistory(0, [math]::Min(25, $total))) { [pscustomobject]@{ Date = $e.Date; Result = $map[[int]$e.ResultCode]; HResult = ('0x{0:X8}' -f $e.HResult); Title = $e.Title } })
+    $failed = @($rows | Where-Object { $_.Result -eq 'Failed' })
+    if ($failed.Count) { Add-Finding WARN ('{0} of the last {1} update attempts failed. Look up the HResult codes in the report.' -f $failed.Count, $rows.Count) }
+    $rows | Format-Table -AutoSize -Wrap
+}
+Invoke-Check 'Pending reboot' {
+    $r = [ordered]@{
+        'Servicing (CBS) reboot pending' = (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending')
+        'Windows Update reboot required' = (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired')
+        'File renames pending (any app)' = [bool](Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction SilentlyContinue)
+    }
+    if ($r['Servicing (CBS) reboot pending'] -or $r['Windows Update reboot required']) { Add-Finding WARN 'A reboot is pending. The updates are waiting for the sweet release of a restart.' }
+    [pscustomobject]$r | Format-List
+}
+Invoke-Check 'Update services' {
+    $s = @(Get-Service -Name wuauserv, bits, cryptsvc, UsoSvc, TrustedInstaller -ErrorAction SilentlyContinue)
+    foreach ($x in $s) { if ([string]$x.StartType -eq 'Disabled') { Add-Finding FAIL ('Service {0} is Disabled. Updates cannot run.' -f $x.Name) } }
+    $s | Select-Object Name, DisplayName, Status, StartType | Format-Table -AutoSize
+    'Stopped is normal for most of these when idle. Disabled is not.'
+}
+Invoke-Check 'Update policy (WSUS, Intune, deferrals)' {
+    $any = $false
+    foreach ($k in 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU', 'HKLM:\SOFTWARE\Microsoft\PolicyManager\current\device\Update') {
+        if (Test-Path $k) { $any = $true; '>> ' + $k; Get-ItemProperty $k | Select-Object * -ExcludeProperty PS* | Format-List }
+    }
+    if (-not $any) { 'No update policy configured. Updates come straight from Microsoft.' }
+}
+Invoke-Check 'Free space on C:' {
+    $d = Get-CimInstance -ClassName Win32_LogicalDisk -Filter "DeviceID='C:'"
+    $gb = [math]::Round($d.FreeSpace / 1GB, 1)
+    if ($gb -lt 20) { Add-Finding WARN ('Only {0} GB free on C:. Feature updates want 20 GB or more.' -f $gb) }
+    'C: free: {0} GB' -f $gb
+}
+Invoke-Check 'Windows Update client events (14 days)' { Get-RecentEvents -LogName System -Provider 'Microsoft-Windows-WindowsUpdateClient' -Max 25 -Days 14 -Level @(1, 2, 3) }
+`},
+
+/* ---------------- DISPLAY ---------------- */
+{ id: "display", group: "machine", name: "Display & monitors", sub: "No signal, wrong resolution, dock drama",
+  quip: "The second monitor isn't broken. It's just choosing not to see you right now.",
+  steps: [
+    ["Check cables and inputs", "Re-seat both ends, try another cable, and check the monitor's input source (HDMI 1 vs HDMI 2 vs DisplayPort). It's always the input source."],
+    ["Press Win+P and Win+Ctrl+Shift+B", "Win+P switches between Duplicate/Extend/Second screen only. Win+Ctrl+Shift+B restarts the graphics driver without a reboot."],
+    ["Detect displays", "Settings > System > Display > Multiple displays > Detect. Then arrange them to match the desk."],
+    ["Power-cycle the dock", "Unplug the dock's power, wait 10 seconds, plug back in, then reconnect the laptop. USB-C docks need laptop and dock firmware that get along."],
+    ["Check resolution and scaling", "Use the 'Recommended' resolution. Blurry text on a high-DPI screen is usually scaling at an odd value or mixed scaling across monitors."],
+    ["Update the graphics and dock drivers", "Intel/AMD/NVIDIA from the PC maker's site, plus DisplayLink drivers for DisplayLink docks. A fresh Windows Update can also replace a good driver with a worse one."],
+    ["Test the monitor elsewhere", "Plug it into another PC. If it still fails, it's the monitor; if it works, it's the original PC, cable or dock."]
+  ],
+  escalate: "Hardware failure (lines on the screen, no backlight, dead port), or the dock model isn't compatible with the laptop.",
+  admin: "Not needed for display checks. Driver installs need admin.",
+  ps: String.raw`
+Write-Section 'Display and monitors'
+Invoke-Check 'Graphics adapters and drivers' {
+    $v = @(Get-CimInstance -ClassName Win32_VideoController)
+    foreach ($x in $v) { if ($x.DriverDate -and $x.DriverDate -lt (Get-Date).AddYears(-2)) { Add-Finding INFO ("Graphics driver for '{0}' is from {1:yyyy-MM}. Over two years old." -f $x.Name, $x.DriverDate) } }
+    $v | Select-Object Name, DriverVersion, DriverDate, Status, CurrentHorizontalResolution, CurrentVerticalResolution, CurrentRefreshRate | Format-List
+}
+Invoke-Check 'Connected monitors' {
+    try {
+        Get-CimInstance -Namespace root\wmi -ClassName WmiMonitorID -ErrorAction Stop | ForEach-Object {
+            [pscustomobject]@{
+                Maker  = -join ($_.ManufacturerName | Where-Object { $_ } | ForEach-Object { [char]$_ })
+                Model  = -join ($_.UserFriendlyName | Where-Object { $_ } | ForEach-Object { [char]$_ })
+                Serial = -join ($_.SerialNumberID | Where-Object { $_ } | ForEach-Object { [char]$_ })
+                Year   = $_.YearOfManufacture
+                Active = $_.Active
+            }
+        } | Format-Table -AutoSize
+    } catch { 'Monitor details not available: ' + $_.Exception.Message }
+    Get-PnpDevice -Class Monitor -ErrorAction SilentlyContinue | Select-Object Status, Present, FriendlyName | Format-Table -AutoSize
+}
+Invoke-Check 'Screen layout' {
+    Add-Type -AssemblyName System.Windows.Forms
+    [System.Windows.Forms.Screen]::AllScreens | Select-Object DeviceName, Primary, @{ n = 'Bounds'; e = { $_.Bounds.ToString() } }, BitsPerPixel | Format-Table -AutoSize
+    'Bounds can show scaled (smaller) numbers when display scaling is above 100%.'
+}
+Invoke-Check 'Display scaling' {
+    $dpi = (Get-ItemProperty 'HKCU:\Control Panel\Desktop\WindowMetrics' -ErrorAction SilentlyContinue).AppliedDPI
+    if ($dpi) { 'Applied DPI: {0} ({1}% scaling on the main display)' -f $dpi, [math]::Round($dpi / 96 * 100) } else { 'Scaling value not found.' }
+}
+Invoke-Check 'Docks, USB-C and DisplayLink' {
+    Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -match 'Dock|DisplayLink|Thunderbolt|USB4|Billboard|WD19|WD22|TB16|TB18' } | Select-Object Status, Class, FriendlyName | Format-Table -AutoSize -Wrap
+    Get-Service -Name 'DisplayLinkManager' -ErrorAction SilentlyContinue | Select-Object Name, Status | Format-Table -AutoSize
+}
+Invoke-Check 'Display driver resets (TDR, 30 days)' {
+    try {
+        $e = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Display'; StartTime = (Get-Date).AddDays(-30) } -MaxEvents 20 -ErrorAction Stop)
+        Add-Finding WARN ('{0} display driver reset(s) in 30 days. Update the graphics driver.' -f $e.Count)
+        $e | Select-Object TimeCreated, Id, @{ n = 'Message'; e = { ($_.Message -split "\r?\n")[0] } } | Format-Table -AutoSize -Wrap
+    } catch { 'No display driver resets logged in 30 days.' }
+}
+`},
+
+/* ---------------- DEVICES ---------------- */
+{ id: "devices", group: "machine", name: "USB, Bluetooth & peripherals", sub: "Keyboard, mouse, headset or USB device not working",
+  quip: "The mouse works fine. It's just been moved to a USB port that has given up on life.",
+  steps: [
+    ["Swap the obvious", "Different USB port (direct on the PC, not the hub), different cable, fresh batteries. Test the device on another PC."],
+    ["Check Device Manager", "Yellow triangles mean driver problems. Right-click > Uninstall device, then Action > Scan for hardware changes."],
+    ["Re-pair Bluetooth properly", "Remove the device in Settings > Bluetooth & devices, put it in pairing mode, and add it again. Bluetooth off and on resets the radio."],
+    ["Check the Bluetooth service", "Bluetooth Support Service must be running. No Bluetooth toggle at all usually means the radio is disabled or missing a driver."],
+    ["Disable USB power saving", "Power plan > USB selective suspend, and on the device's Power Management tab in Device Manager untick 'Allow the computer to turn off this device'."],
+    ["Check the dock", "Peripherals through a dock fail when the dock does. Power-cycle it and plug the device directly into the laptop to compare."],
+    ["Update drivers and firmware", "Logitech, Jabra, Poly and docks all have firmware updaters. Update from the maker, not random driver sites."]
+  ],
+  escalate: "The device fails on every PC (replace it), a USB port is physically damaged, or device control policy blocks the device class.",
+  admin: "Admin is needed to uninstall and reinstall drivers. The checks only read device states.",
+  ps: String.raw`
+Write-Section 'USB, Bluetooth and peripherals'
+Invoke-Check 'Devices with problems (Device Manager)' {
+    $bad = @(Get-PnpDevice -PresentOnly -ErrorAction Stop | Where-Object { $_.Status -notin 'OK', 'Unknown' })
+    if ($bad.Count) { Add-Finding WARN ('{0} device(s) report a problem in Device Manager.' -f $bad.Count); $bad | Select-Object Status, Class, FriendlyName, InstanceId | Format-Table -AutoSize -Wrap }
+    else { 'No problem devices. Device Manager is at peace.' }
+}
+Invoke-Check 'Keyboards and mice' { Get-PnpDevice -PresentOnly -Class Keyboard, Mouse -ErrorAction SilentlyContinue | Select-Object Status, Class, FriendlyName | Format-Table -AutoSize -Wrap }
+Invoke-Check 'USB controllers and hubs' { Get-PnpDevice -PresentOnly -Class USB -ErrorAction SilentlyContinue | Select-Object Status, FriendlyName | Format-Table -AutoSize -Wrap }
+Invoke-Check 'Bluetooth' {
+    $s = Get-Service -Name bthserv -ErrorAction SilentlyContinue
+    if ($s -and $s.Status -ne 'Running') { Add-Finding WARN ('Bluetooth Support Service is {0}.' -f $s.Status) }
+    if ($s) { 'Bluetooth Support Service: ' + $s.Status } else { 'Bluetooth service not present.' }
+    Get-PnpDevice -PresentOnly -Class Bluetooth -ErrorAction SilentlyContinue | Select-Object Status, FriendlyName | Format-Table -AutoSize -Wrap
+}
+Invoke-Check 'USB selective suspend (current power plan)' { powercfg /query SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 }
+Invoke-Check 'Device setup problems (7 days)' { Get-RecentEvents -LogName 'Microsoft-Windows-Kernel-PnP/Configuration' -Max 20 -Level @(2, 3) }
+`},
+
+/* ---------------- CRASHES ---------------- */
+{ id: "crashes", group: "machine", name: "App crashes & event logs", sub: "App closes, freezes, blue screens",
+  quip: "The app didn't crash. It achieved a brief, unscheduled freedom. The event log has the obituary.",
+  steps: [
+    ["Get a reproducible story", "Which app, what were they doing, error text or a screenshot, and since when. 'It just closes' plus a timestamp is enough for the event log."],
+    ["Check the event log", "Event Viewer > Windows Logs > Application: errors 1000 (crash) and 1002 (hang) name the app and the faulting module. The module name points at the culprit (a plugin, a driver, .NET)."],
+    ["Check Reliability Monitor", "Run <code>perfmon /rel</code>. A timeline of crashes, updates and installs. Find the first red X and what was installed just before."],
+    ["Update or repair the app", "Most apps have Settings > Apps > (app) > Modify/Repair. Update to the latest version the company supports."],
+    ["Test with a clean profile", "Does it crash for another user on the same PC? If not, it's the user's profile or settings for that app."],
+    ["Check runtimes and plugins", "Faulting module like <code>clr.dll</code> or <code>coreclr.dll</code> = .NET. <code>msvcp140.dll</code> = Visual C++ runtime. A third-party DLL = a plugin or add-in."],
+    ["Blue screens", "Note the stop code on the screen. Check for recent driver updates, run Windows Update, and test memory (<code>mdsched</code>) if they repeat."],
+    ["Repair Windows files (admin)", "<code>sfc /scannow</code> and <code>DISM /Online /Cleanup-Image /RestoreHealth</code> if multiple apps crash."]
+  ],
+  escalate: "Blue screens repeat, the crash is in a line-of-business app that needs the vendor, or many users crash after the same update.",
+  admin: "Admin adds minidump files from blue screens. Event logs for apps are readable as a normal user.",
+  ps: String.raw`
+Write-Section 'Application crashes and event logs'
+Invoke-Check 'Crashes and hangs (14 days)' {
+    $pat = ''; if ($AppName) { $pat = [regex]::Escape($AppName) }
+    $r = Get-AppCrashes -Days 14 -Pattern $pat
+    if ($r -is [string]) { $r; return }
+    $g = @($r | Group-Object App | Sort-Object Count -Descending)
+    if ($g.Count -and $g[0].Count -ge 3) { Add-Finding WARN ('{0} crashed or hung {1} times in 14 days.' -f $g[0].Name, $g[0].Count) }
+    'Summary by app:'
+    $g | Select-Object Count, Name | Format-Table -AutoSize
+    'Most recent 25:'
+    $r | Select-Object -First 25 | Format-Table -AutoSize -Wrap
+}
+Invoke-Check 'Reliability Monitor records (14 days)' {
+    $since = [Management.ManagementDateTimeConverter]::ToDmtfDateTime((Get-Date).AddDays(-14))
+    Get-CimInstance -ClassName Win32_ReliabilityRecords -Filter ("TimeGenerated > '{0}'" -f $since) -ErrorAction Stop | Sort-Object TimeGenerated -Descending | Select-Object -First 30 TimeGenerated, SourceName, ProductName, @{ n = 'Message'; e = { ($_.Message -split "\r?\n")[0] } } | Format-Table -AutoSize -Wrap
+}
+Invoke-Check 'Blue screens (60 days)' {
+    try {
+        $e = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-WER-SystemErrorReporting'; Id = 1001; StartTime = (Get-Date).AddDays(-60) } -ErrorAction Stop)
+        Add-Finding WARN ('{0} blue screen(s) in the last 60 days.' -f $e.Count)
+        $e | Select-Object TimeCreated, Message | Format-List
+    } catch { 'No blue screens logged in 60 days.' }
+}
+Invoke-Check 'Unexpected shutdowns (Kernel-Power 41, 30 days)' {
+    try {
+        $e = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Kernel-Power'; Id = 41; StartTime = (Get-Date).AddDays(-30) } -ErrorAction Stop)
+        Add-Finding WARN ('{0} unexpected shutdown(s) in 30 days (power loss, hard reset, or crash).' -f $e.Count)
+        $e | Select-Object TimeCreated | Format-Table -AutoSize
+    } catch { 'No unexpected shutdowns logged in 30 days.' }
+}
+Invoke-Check 'Crash dump files' -NeedsAdmin { Get-ChildItem (Join-Path $env:SystemRoot 'Minidump') -ErrorAction Stop | Select-Object Name, @{ n = 'KB'; e = { [math]::Round($_.Length / 1KB) } }, LastWriteTime | Format-Table -AutoSize }
+Invoke-Check 'Windows Error Reporting (recent reports)' {
+    Get-ChildItem 'C:\ProgramData\Microsoft\Windows\WER\ReportArchive', 'C:\ProgramData\Microsoft\Windows\WER\ReportQueue', (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\WER\ReportArchive') -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 20 LastWriteTime, Name | Format-Table -AutoSize -Wrap
+}
+Invoke-Check 'System log errors (48 hours)' { Get-RecentEvents -LogName System -Max 30 -Days 2 -Level @(1, 2) }
+Invoke-Check 'Application log errors (48 hours)' { Get-RecentEvents -LogName Application -Max 30 -Days 2 -Level @(1, 2) }
+Invoke-Check 'Installed applications' {
+    $keys = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    $apps = @(Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -and -not $_.SystemComponent })
+    if ($AppName) { $apps = @($apps | Where-Object { $_.DisplayName -match [regex]::Escape($AppName) }); 'Filtered to: ' + $AppName }
+    $apps | Sort-Object DisplayName -Unique | Select-Object DisplayName, DisplayVersion, Publisher, InstallDate | Format-Table -AutoSize -Wrap
+}
+Invoke-Check '.NET and Visual C++ runtimes' {
+    '.NET Framework 4.x release key: ' + (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -ErrorAction SilentlyContinue).Release + '  (533320 or higher = 4.8.1)'
+    $keys = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match 'Visual C\+\+|\.NET.*Runtime|Desktop Runtime' } | Sort-Object DisplayName -Unique | Select-Object DisplayName, DisplayVersion | Format-Table -AutoSize -Wrap
+}
+`},
+
+/* ---------------- LOGIN ---------------- */
+{ id: "login", group: "id", name: "Login, lockout & domain", sub: "Locked out, password expired, trust relationship failed",
+  quip: "Account locked again? Somewhere, a phone with last month's password is trying its very best.",
+  steps: [
+    ["Get the exact message", "'Incorrect password', 'account locked', 'password expired', 'trust relationship failed' and 'no logon servers available' each have a different fix."],
+    ["Check the account in the directory", "In AD or Entra: locked, disabled, expired password, or MFA not registered. Unlock it, but find the cause or it will lock again within the hour."],
+    ["Hunt the lockout source", "Repeated lockouts come from saved old passwords: phone mail apps, Credential Manager, mapped drives, scheduled tasks, services, a second PC still signed in. The DC's event 4740 names the source computer."],
+    ["Clear saved credentials", "Credential Manager on the PC (<code>cmdkey /list</code>), update the password on the user's phone, and disconnect drives mapped with old credentials."],
+    ["Check the clock", "Kerberos allows 5 minutes of drift. A PC with the wrong time can't log in to the domain even with the right password."],
+    ["Off the network? Cached logon", "A changed password won't work off-network until the PC has seen a domain controller (or VPN pre-logon). Use the old password, connect VPN, then lock and unlock."],
+    ["Trust relationship failed", "The computer's domain account is broken. Log in with a local admin and run <code>Test-ComputerSecureChannel -Repair</code> with domain admin credentials, or rejoin the domain."],
+    ["Entra / Windows Hello issues", "<code>dsregcmd /status</code>. Check the device is joined and has a PRT. PIN problems: remove and re-add the PIN in Settings > Accounts > Sign-in options."]
+  ],
+  escalate: "The account needs unlocking or a reset you can't perform, lockouts keep happening after the cleanup, or the PC's domain trust needs repairing.",
+  admin: "Admin adds the local failed-logon log (event 4625), computer-side Group Policy, and the secure channel test.",
+  ps: String.raw`
+Write-Section 'Login, lockout and domain'
+Invoke-Check 'Identity' {
+    'User: ' + (whoami)
+    'UPN: ' + (whoami /upn 2>$null)
+    'Logon server: ' + $env:LOGONSERVER
+    'User DNS domain: ' + $env:USERDNSDOMAIN
+}
+Invoke-Check 'Entra ID and domain join (dsregcmd)' {
+    $d = dsregcmd /status
+    $d | Select-String -Pattern 'AzureAdJoined|EnterpriseJoined|DomainJoined|WorkplaceJoined|DeviceId|TenantName|AzureAdPrt |AzureAdPrtUpdateTime|NgcSet|WamDefaultSet|DeviceAuthStatus' | ForEach-Object { $_.Line.Trim() }
+    if (($d -match 'AzureAdJoined : YES') -and ($d -match 'AzureAdPrt : NO')) { Add-Finding WARN 'Entra-joined but no Primary Refresh Token (AzureAdPrt : NO). SSO will fail and prompts will multiply.' }
+}
+Invoke-Check 'Account details' {
+    if ((Get-CimInstance -ClassName Win32_ComputerSystem).PartOfDomain) {
+        $o = net user $env:USERNAME /domain 2>&1
+        $o
+        if ($o -match 'Account active\s+No') { Add-Finding FAIL 'The domain account is disabled or locked (Account active: No).' }
+    } else { 'Not domain-joined. Local account:'; net user $env:USERNAME 2>&1 }
+}
+Invoke-Check 'Domain controller lookup' {
+    if ($env:USERDNSDOMAIN) { nltest /dsgetdc:$env:USERDNSDOMAIN 2>&1 } else { 'No domain detected for this user.' }
+}
+Invoke-Check 'Computer trust with the domain (secure channel)' -NeedsAdmin {
+    if ((Get-CimInstance -ClassName Win32_ComputerSystem).PartOfDomain) {
+        $ok = Test-ComputerSecureChannel -ErrorAction Stop
+        if (-not $ok) { Add-Finding FAIL 'The computer has lost its trust relationship with the domain.' }
+        'Secure channel OK: ' + $ok
+    } else { 'Not domain-joined.' }
+}
+Invoke-Check 'Time sync (Kerberos allows 5 minutes of drift)' { w32tm /query /source 2>&1; w32tm /query /status 2>&1 }
+Invoke-Check 'Saved credentials (top cause of repeat lockouts)' { cmdkey /list; 'Saved old passwords here, on phones, in mapped drives or in scheduled tasks keep retrying and lock the account.' }
+Invoke-Check 'Mapped drives with a saved user name' { Get-ChildItem 'HKCU:\Network' -ErrorAction SilentlyContinue | ForEach-Object { $p = Get-ItemProperty $_.PSPath; if ($p.UserName) { [pscustomobject]@{ Drive = $_.PSChildName; Path = $p.RemotePath; SavedUser = $p.UserName } } } | Format-Table -AutoSize }
+Invoke-Check 'Scheduled tasks running as this user' {
+    $t = @(Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.Principal.UserId -and $_.Principal.UserId -match [regex]::Escape($env:USERNAME) })
+    if ($t.Count) { Add-Finding INFO ('{0} scheduled task(s) run as this user. If they store a password, an old one will cause lockouts.' -f $t.Count); $t | Select-Object TaskPath, TaskName, State | Format-Table -AutoSize -Wrap } else { 'None found.' }
+}
+Invoke-Check 'Services running as this user' {
+    $s = @(Get-CimInstance -ClassName Win32_Service | Where-Object { $_.StartName -and $_.StartName -match [regex]::Escape($env:USERNAME) })
+    if ($s.Count) { Add-Finding WARN ('{0} service(s) run as this user account. A stale password there locks the account.' -f $s.Count); $s | Select-Object Name, StartName, State | Format-Table -AutoSize } else { 'None found.' }
+}
+Invoke-Check 'Group Policy (user)' { gpresult /r /scope user 2>&1 }
+Invoke-Check 'Group Policy (computer)' -NeedsAdmin { gpresult /r /scope computer 2>&1 }
+Invoke-Check 'Failed logons on this PC (event 4625, 7 days)' -NeedsAdmin {
+    try {
+        $e = @(Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4625; StartTime = (Get-Date).AddDays(-7) } -MaxEvents 30 -ErrorAction Stop)
+        Add-Finding INFO ('{0} failed logon(s) recorded on this PC in 7 days (up to 30 shown).' -f $e.Count)
+        $e | Select-Object TimeCreated, @{ n = 'Account'; e = { $_.Properties[5].Value } }, @{ n = 'LogonType'; e = { $_.Properties[10].Value } }, @{ n = 'Workstation'; e = { $_.Properties[13].Value } }, @{ n = 'SourceIP'; e = { $_.Properties[19].Value } } | Format-Table -AutoSize
+    } catch { 'No failed logons recorded on this PC in 7 days.' }
+}
+`}
+];
+
+/* Quick picks */
+const PRESETS = [
+  ["The big three", ["printing", "web", "shares"]],
+  ["Nothing works", ["network", "web", "vpn"]],
+  ["Working from home", ["vpn", "network", "shares", "teams"]],
+  ["Slow and grumpy PC", ["slow", "disk", "updates", "crashes"]],
+  ["Microsoft 365 woes", ["outlook", "teams", "onedrive", "office"]],
+  ["Locked out", ["login", "office"]]
+];
+
+/* ============================================================
+   POWERSHELL ASSEMBLY
+   ============================================================ */
+const PS_HELPERS = String.raw`
+# ---------------- Report plumbing (no need to edit below) ----------------
+$ErrorActionPreference = 'Continue'
+$ProgressPreference = 'SilentlyContinue'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch { }
+
+$StartTime = Get-Date
+$Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$ReportDir = 'C:\Temp'
+try {
+    if (-not (Test-Path -LiteralPath $ReportDir)) { New-Item -ItemType Directory -Path $ReportDir -Force -ErrorAction Stop | Out-Null }
+} catch {
+    Write-Warning ('Could not create C:\Temp ({0}). Using {1} instead.' -f $_.Exception.Message, $env:TEMP)
+    $ReportDir = $env:TEMP
+}
+$TicketTag = ''
+if ($Ticket) { $TicketTag = '_' + ($Ticket -replace '[^A-Za-z0-9_-]', '') }
+$ReportPath = Join-Path $ReportDir ('HelpdeskReport_{0}{1}_{2}.txt' -f $env:COMPUTERNAME, $TicketTag, $Stamp)
+$IsAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+$script:Body = New-Object System.Collections.Generic.List[string]
+$script:Findings = New-Object System.Collections.Generic.List[string]
+
+function Add-Line { param([string]$Text = '') $script:Body.Add($Text) }
+
+function Write-Section {
+    param([string]$Title)
+    Add-Line ''
+    Add-Line ('=' * 78)
+    Add-Line ('  ' + $Title.ToUpper())
+    Add-Line ('=' * 78)
+    Write-Host ''
+    Write-Host ('[*] ' + $Title) -ForegroundColor Cyan
+}
+
+function Add-Finding {
+    param([ValidateSet('FAIL', 'WARN', 'INFO')][string]$Level, [string]$Message)
+    $script:Findings.Add(('[{0}] {1}' -f $Level, $Message))
+}
+
+function Invoke-Check {
+    param([string]$Name, [scriptblock]$Check, [switch]$NeedsAdmin)
+    Write-Host ('    - ' + $Name)
+    Add-Line ''
+    Add-Line ('--- ' + $Name + ' ---')
+    if ($NeedsAdmin -and -not $IsAdmin) { Add-Line '(skipped: needs Administrator. Re-run elevated to include this.)'; return }
+    try {
+        $out = & $Check 2>&1 | Out-String -Width 250
+        if ([string]::IsNullOrWhiteSpace($out)) { $out = '(nothing returned)' }
+        Add-Line $out.TrimEnd()
+    } catch {
+        Add-Line ('ERROR: ' + $_.Exception.Message)
+    }
+}
+
+function Test-TcpPort {
+    param([string]$HostName, [int]$Port, [int]$TimeoutMs = 3000)
+    $client = New-Object System.Net.Sockets.TcpClient
+    try {
+        $iar = $client.BeginConnect($HostName, $Port, $null, $null)
+        if ($iar.AsyncWaitHandle.WaitOne($TimeoutMs)) { $client.EndConnect($iar); return $true }
+        return $false
+    } catch { return $false } finally { $client.Close() }
+}
+
+function Get-FolderSizeGB {
+    param([string]$Path)
+    if (-not $Path -or -not (Test-Path -LiteralPath $Path)) { return $null }
+    $sum = (Get-ChildItem -LiteralPath $Path -Recurse -Force -File -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+    if (-not $sum) { $sum = 0 }
+    return [math]::Round($sum / 1GB, 2)
+}
+
+function Get-RecentEvents {
+    param([string]$LogName, [int]$Max = 25, [int[]]$Level = @(1, 2, 3), [int]$Days = 7, [string]$Provider)
+    $filter = @{ LogName = $LogName; Level = $Level; StartTime = (Get-Date).AddDays(-$Days) }
+    if ($Provider) { $filter.ProviderName = $Provider }
+    try {
+        Get-WinEvent -FilterHashtable $filter -MaxEvents $Max -ErrorAction Stop |
+            Select-Object TimeCreated, Id, LevelDisplayName, ProviderName, @{ n = 'Message'; e = { ($_.Message -split "\r?\n")[0] } } |
+            Format-Table -AutoSize -Wrap
+    } catch {
+        if ($_.FullyQualifiedErrorId -match 'NoMatchingEventsFound') { '(no matching events in the last {0} days)' -f $Days }
+        else { 'Could not read {0}: {1}' -f $LogName, $_.Exception.Message }
+    }
+}
+
+function Get-AppCrashes {
+    param([int]$Days = 7, [string]$Pattern = '')
+    try {
+        $ev = Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error', 'Application Hang'; Id = 1000, 1002; StartTime = (Get-Date).AddDays(-$Days) } -ErrorAction Stop
+    } catch { return ('(no application crashes or hangs logged in the last {0} days)' -f $Days) }
+    $rows = @(foreach ($e in $ev) {
+        $app = [string]$e.Properties[0].Value
+        if ($Pattern -and $app -notmatch $Pattern) { continue }
+        $isCrash = ($e.Id -eq 1000)
+        [pscustomobject]@{
+            Time      = $e.TimeCreated
+            Type      = $(if ($isCrash) { 'Crash' } else { 'Hang' })
+            App       = $app
+            Version   = [string]$e.Properties[1].Value
+            Module    = $(if ($isCrash) { [string]$e.Properties[3].Value } else { '' })
+            Exception = $(if ($isCrash) { [string]$e.Properties[6].Value } else { '' })
+        }
+    })
+    if ($rows.Count -eq 0) { return '(no matching crashes or hangs)' }
+    return $rows
+}
+`;
+
+const PS_BASELINE = String.raw`
+Write-Section 'System overview'
+Invoke-Check 'Operating system' {
+    $os = Get-CimInstance -ClassName Win32_OperatingSystem
+    $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction SilentlyContinue
+    $up = (Get-Date) - $os.LastBootUpTime
+    if ($up.TotalDays -gt 7) { Add-Finding WARN ('Uptime is {0:N0} days. A real restart fixes a shocking number of sins.' -f $up.TotalDays) }
+    [pscustomobject]@{ OS = $os.Caption; Release = $cv.DisplayVersion; Build = ('{0}.{1}' -f $os.BuildNumber, $cv.UBR); Architecture = $os.OSArchitecture; LastBoot = $os.LastBootUpTime; UptimeDays = [math]::Round($up.TotalDays, 1); Installed = $os.InstallDate } | Format-List
+}
+Invoke-Check 'Hardware and domain' {
+    $cs = Get-CimInstance -ClassName Win32_ComputerSystem
+    $bios = Get-CimInstance -ClassName Win32_BIOS
+    [pscustomobject]@{ Manufacturer = $cs.Manufacturer; Model = $cs.Model; Serial = $bios.SerialNumber; BIOS = $bios.SMBIOSBIOSVersion; RAM_GB = [math]::Round($cs.TotalPhysicalMemory / 1GB, 1); Domain = $cs.Domain; DomainJoined = $cs.PartOfDomain; ConsoleUser = $cs.UserName } | Format-List
+}
+Invoke-Check 'Who is running this' { 'User: ' + (whoami); 'Administrator: ' + $IsAdmin; 'PowerShell: ' + $PSVersionTable.PSVersion.ToString() }
+Invoke-Check 'Clock and time zone' { Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'; (Get-TimeZone).DisplayName }
+`;
+
+function psStr(s) { return "'" + String(s).replace(/[\r\n]+/g, " ").replace(/'/g, "''").replace(/[\u2018\u2019]/g, "''") + "'"; }
+function psArr(list) { return list.length ? "@(" + list.map(psStr).join(", ") + ")" : "@()"; }
+function lines(v) { return v.split(/\r?\n/).map(s => s.trim()).filter(Boolean); }
+function toAscii(s) { return s.replace(/[^\x09\x0a\x0d\x20-\x7e]/g, "?"); }
+
+function buildScript() {
+  const cats = selectedCats();
+  const now = new Date();
+  const stamp = now.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+  const ticket = $("#f-ticket").value.trim();
+  const tech = $("#f-tech").value.trim();
+  const shares = lines($("#f-shares").value);
+  const urls = lines($("#f-urls").value).map(u => /^https?:\/\//i.test(u) ? u : "https://" + u);
+  const mail = $("#f-mail").value.trim().replace(/^.*@/, "");
+  const app = $("#f-app").value.trim();
+  const needsAdmin = cats.filter(c => /-NeedsAdmin/.test(c.ps)).map(c => c.name);
+
+  const header = [
+    "<#",
+    "  Helpdesk Triage Kit - diagnostic script",
+    "  Generated : " + stamp,
+    "  Checks    : System overview, " + (cats.length ? cats.map(c => c.name).join(", ") : "(no categories picked)"),
+    "",
+    "  READ-ONLY. It looks, it does not touch. It creates C:\\Temp if missing and",
+    "  writes a text report there (falls back to %TEMP% if C:\\Temp is not allowed).",
+    "",
+    "  Runs as a normal user. Run as Administrator to include the checks marked",
+    "  -NeedsAdmin" + (needsAdmin.length ? " (in: " + needsAdmin.join(", ") + ")" : "") + ".",
+    "",
+    "  Run it:   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\Helpdesk-Diagnostics.ps1",
+    "  Needs:    Windows 10/11, Windows PowerShell 5.1 or PowerShell 7",
+    "#>",
+    "",
+    "# ---------------- Ticket settings (edit freely) ----------------",
+    "$Ticket               = " + psStr(ticket),
+    "$Technician           = " + psStr(tech),
+    "$Categories           = " + psStr(cats.map(c => c.name).join(", ")),
+    "$SharePaths           = " + psArr(shares),
+    "$TestUrls             = " + psArr(urls.length ? urls : ["https://www.microsoft.com"]),
+    "$EmailDomain          = " + psStr(mail),
+    "$AppName              = " + psStr(app),
+    "$OpenReportWhenDone   = " + ($("#t-open").checked ? "$true" : "$false"),
+    "$AllowExternalLookups = " + ($("#t-ext").checked ? "$true" : "$false")
+  ].join("\n");
+
+  const banner = String.raw`
+Write-Host ''
+Write-Host '  Helpdesk Triage Kit: gathering evidence. Touching nothing. Judging silently.' -ForegroundColor Yellow
+if (-not $IsAdmin) { Write-Host '  Not elevated: admin-only checks will be skipped (that is fine).' -ForegroundColor DarkYellow }
+Write-Host ('  Report will be saved to ' + $ReportPath)
+`;
+
+  const footer = String.raw`
+} finally {
+    $elapsed = [math]::Round(((Get-Date) - $StartTime).TotalSeconds)
+    $head = New-Object System.Collections.Generic.List[string]
+    $head.Add('HELPDESK DIAGNOSTIC REPORT')
+    $head.Add('=' * 78)
+    $head.Add('Computer   : ' + $env:COMPUTERNAME)
+    $head.Add('User       : ' + $env:USERDOMAIN + '\' + $env:USERNAME)
+    $head.Add('Elevated   : ' + $IsAdmin)
+    $head.Add('Ticket     : ' + $Ticket)
+    $head.Add('Technician : ' + $Technician)
+    $head.Add('Categories : ' + $Categories)
+    $head.Add('Generated  : ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz') + '  (took ' + $elapsed + ' s)')
+    $head.Add('')
+    $head.Add('FINDINGS  (automatic red flags; a human still has to think)')
+    $head.Add('-' * 78)
+    if ($script:Findings.Count) { foreach ($f in $script:Findings) { $head.Add('  ' + $f) } }
+    else { $head.Add('  [ OK ] No automatic red flags. The gremlin is subtle; read the details below.') }
+    $all = [string[]](@($head) + @($script:Body))
+    try {
+        [System.IO.File]::WriteAllLines($ReportPath, $all, (New-Object System.Text.UTF8Encoding($true)))
+    } catch {
+        $ReportPath = Join-Path $env:TEMP (Split-Path $ReportPath -Leaf)
+        [System.IO.File]::WriteAllLines($ReportPath, $all, (New-Object System.Text.UTF8Encoding($true)))
+    }
+    Write-Host ''
+    Write-Host 'FINDINGS' -ForegroundColor Yellow
+    if ($script:Findings.Count) {
+        foreach ($f in $script:Findings) {
+            $color = 'Gray'; if ($f.StartsWith('[FAIL]')) { $color = 'Red' } elseif ($f.StartsWith('[WARN]')) { $color = 'Yellow' }
+            Write-Host ('  ' + $f) -ForegroundColor $color
+        }
+    } else { Write-Host '  No automatic red flags.' -ForegroundColor Green }
+    Write-Host ''
+    Write-Host ('Report saved: ' + $ReportPath) -ForegroundColor Green
+    if ($OpenReportWhenDone) { Start-Process -FilePath notepad.exe -ArgumentList ('"' + $ReportPath + '"') }
+}
+`;
+
+  const body = [PS_BASELINE].concat(cats.map(c => c.ps)).join("\n");
+  const indented = body.split("\n").map(l => l ? "    " + l : l).join("\n");
+  const script = header + "\n" + PS_HELPERS + banner + "\ntry {\n" + indented + "\n" + footer;
+  return toAscii(script).replace(/\r?\n/g, "\r\n");
+}
+
+const LAUNCHER = [
+  "@echo off",
+  "REM Helpdesk Triage Kit launcher. Right-click > Run as administrator for the extra checks.",
+  "cd /d \"%~dp0\"",
+  "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"%~dp0Helpdesk-Diagnostics.ps1\"",
+  "echo.",
+  "echo Done. The report is in C:\\Temp (or %%TEMP%% if C:\\Temp was not allowed).",
+  "pause"
+].join("\r\n") + "\r\n";
+
+function readme(cats) {
+  return [
+    "HELPDESK TRIAGE KIT",
+    "===================",
+    "",
+    "Checks: System overview, " + cats.map(c => c.name).join(", "),
+    "",
+    "1. Extract this zip somewhere (Desktop is fine).",
+    "2. Double-click Run-Diagnostics.cmd",
+    "   or right-click it > Run as administrator for the extra checks.",
+    "3. Open C:\\Temp\\HelpdeskReport_<computer>_<time>.txt. Red flags are at the top.",
+    "",
+    "If Windows says the script is blocked: right-click the zip > Properties > Unblock",
+    "before extracting, or run:  Unblock-File .\\Helpdesk-Diagnostics.ps1",
+    "",
+    "The script is read-only. It creates C:\\Temp if needed and writes the report.",
+    "It does not restart services, clear queues, change settings or delete anything."
+  ].join("\r\n") + "\r\n";
+}
+
+/* ============================================================
+   ZIP (store, no compression) for the download
+   ============================================================ */
+const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(bytes) { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {
+  const enc = new TextEncoder();
+  const d = new Date();
+  const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (Math.floor(d.getSeconds() / 2));
+  const dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const locals = [], centrals = []; let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name); const data = f.data; const crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    locals.push(new Uint8Array(lh.buffer), name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0, true); ch.setUint16(10, 0, true);
+    ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
+    ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true); ch.setUint32(38, 0, true); ch.setUint32(42, offset, true);
+    centrals.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + data.length;
+  }
+  const cdSize = centrals.reduce((a, b) => a + b.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...locals, ...centrals, new Uint8Array(end.buffer)], { type: "application/zip" });
+}
+function utf8Bom(text) { const b = new TextEncoder().encode(text); const out = new Uint8Array(b.length + 3); out.set([0xEF, 0xBB, 0xBF]); out.set(b, 3); return out; }
+function ascii(text) { return new TextEncoder().encode(text); }
+
+/* ============================================================
+   UI
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("htk:" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("htk:" + k, JSON.stringify(v)); } catch (e) { } }
+};
+let selected = new Set(store.get("sel", ["printing", "web", "shares"]));
+let checks = store.get("checks", {});
+let downloadsApi = null;
+const inViewer = !!(window.claude && typeof window.claude.use === "function");
+if (inViewer) { window.claude.use("downloads").then(d => { downloadsApi = d; }).catch(() => { }); }
+else { $("#dlPs1").hidden = false; }
+
+function selectedCats() { return CATS.filter(c => selected.has(c.id)); }
+
+function renderPicker() {
+  const host = $("#catlist"); host.textContent = "";
+  for (const [gid, gname] of GROUPS) {
+    const g = document.createElement("div"); g.className = "group";
+    const h = document.createElement("h3"); h.textContent = gname; g.appendChild(h);
+    for (const c of CATS.filter(c => c.group === gid)) {
+      const lab = document.createElement("label"); lab.className = "cat" + (selected.has(c.id) ? " on" : "");
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "cat-" + c.id; cb.checked = selected.has(c.id);
+      cb.addEventListener("change", () => { cb.checked ? selected.add(c.id) : selected.delete(c.id); lab.classList.toggle("on", cb.checked); update(); });
+      const txt = document.createElement("span");
+      const n = document.createElement("span"); n.className = "n"; n.textContent = c.name;
+      if (c.req) { const r = document.createElement("span"); r.className = "req"; r.textContent = "CORE"; n.appendChild(r); }
+      txt.appendChild(n);
+      const s = document.createElement("div"); s.className = "s"; s.textContent = c.sub; txt.appendChild(s);
+      lab.append(cb, txt); g.appendChild(lab);
+    }
+    host.appendChild(g);
+  }
+  const p = $("#presets"); p.textContent = "";
+  for (const [name, ids] of PRESETS) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = name;
+    b.addEventListener("click", () => { selected = new Set(ids); renderPicker(); update(); });
+    p.appendChild(b);
+  }
+}
+
+function renderGuides() {
+  const host = $("#guides"); host.textContent = "";
+  const cats = selectedCats();
+  if (!cats.length) {
+    const e = document.createElement("div"); e.className = "empty";
+    e.textContent = "Pick at least one issue on the left. The guide and the script assemble themselves.";
+    host.appendChild(e); $("#guideSummary").textContent = ""; return;
+  }
+  let total = 0, done = 0;
+  for (const c of cats) {
+    const card = document.createElement("article"); card.className = "guide";
+    const head = document.createElement("div"); head.className = "guide-head";
+    const left = document.createElement("div");
+    const h = document.createElement("h2"); h.textContent = c.name;
+    const q = document.createElement("p"); q.className = "quip"; q.textContent = c.quip;
+    left.append(h, q);
+    const prog = document.createElement("span"); prog.className = "progress";
+    head.append(left, prog);
+    const ol = document.createElement("ol"); ol.className = "steps";
+    let cd = 0;
+    c.steps.forEach(([t, d], i) => {
+      const key = c.id + ":" + i; const isDone = !!checks[key];
+      if (isDone) cd++;
+      const li = document.createElement("li"); if (isDone) li.className = "done";
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = isDone; cb.id = "chk-" + c.id + "-" + i; cb.setAttribute("aria-label", "Done: " + t);
+      cb.addEventListener("change", () => { checks[key] = cb.checked; if (!cb.checked) delete checks[key]; store.set("checks", checks); li.classList.toggle("done", cb.checked); refreshProgress(); });
+      const body = document.createElement("div");
+      const tt = document.createElement("div"); tt.className = "t"; tt.textContent = t;
+      const dd = document.createElement("div"); dd.className = "d"; dd.innerHTML = d; // static, author-written content
+      body.append(tt, dd);
+      li.append(cb, body); ol.appendChild(li);
+    });
+    total += c.steps.length; done += cd;
+    prog.dataset.cat = c.id;
+    const foot = document.createElement("div"); foot.className = "guide-foot";
+    const esc = document.createElement("div"); esc.className = "note esc";
+    const el = document.createElement("span"); el.className = "label"; el.textContent = "Escalate when";
+    const et = document.createElement("span"); et.textContent = c.escalate; esc.append(el, et);
+    const adm = document.createElement("div"); adm.className = "note adm";
+    const al = document.createElement("span"); al.className = "label"; al.textContent = "Admin rights";
+    const at = document.createElement("span"); at.textContent = c.admin; adm.append(al, at);
+    foot.append(esc, adm);
+    card.append(head, ol, foot); host.appendChild(card);
+  }
+  refreshProgress();
+}
+
+function refreshProgress() {
+  let total = 0, done = 0;
+  for (const c of selectedCats()) {
+    const cd = c.steps.filter((_, i) => checks[c.id + ":" + i]).length;
+    total += c.steps.length; done += cd;
+    const el = document.querySelector('.progress[data-cat="' + c.id + '"]');
+    if (el) el.textContent = cd + " / " + c.steps.length + " done";
+  }
+  $("#guideSummary").textContent = selectedCats().length + " issue" + (selectedCats().length === 1 ? "" : "s") + ", " + done + " of " + total + " steps done";
+}
+
+function highlight(code) {
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return code.split("\r\n").map(l => {
+    if (/^\s*#/.test(l) || /^\s*<#|^\s*#>/.test(l)) return '<span class="c">' + esc(l) + "</span>";
+    return esc(l).replace(/\b(Invoke-Check|Write-Section|Add-Finding)\b/g, '<span class="k">$1</span>');
+  }).join("\n");
+}
+
+let currentScript = "";
+function renderScript() {
+  const cats = selectedCats();
+  currentScript = buildScript();
+  $("#code").innerHTML = highlight(currentScript);
+  const nChecks = (currentScript.match(/Invoke-Check '/g) || []).length;
+  $("#scriptStats").textContent = currentScript.split("\r\n").length + " lines, " + nChecks + " checks";
+  const ids = new Set(cats.map(c => c.id));
+  document.querySelectorAll(".field[data-for]").forEach(f => { f.hidden = !f.dataset.for.split(" ").some(id => ids.has(id)); });
+  const adminCats = cats.filter(c => /-NeedsAdmin/.test(c.ps)).map(c => c.name);
+  $("#adminText").textContent = adminCats.length
+    ? "Runs fine as a normal user. Run as Administrator to also get the admin-only checks in: " + adminCats.join(", ") + ". Without admin they are skipped and noted in the report."
+    : "Everything selected runs fully as a normal user. No admin needed.";
+}
+
+function update() {
+  store.set("sel", [...selected]);
+  $("#cnt-guide").textContent = selected.size;
+  $("#cnt-script").textContent = selected.size;
+  renderGuides(); renderScript();
+}
+
+function showTab(which) {
+  const g = which === "guide";
+  $("#tab-guide").setAttribute("aria-selected", g); $("#tab-script").setAttribute("aria-selected", !g);
+  $("#view-guide").hidden = !g; $("#view-script").hidden = g;
+  store.set("tab", which);
+}
+
+let toastTimer;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600); }
+
+function copyText(text, okMsg) {
+  const fallback = () => { const ta = $("#clip"); ta.value = text; ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) { } toast(ok ? okMsg : "Copy was blocked here. Select the text and press Ctrl+C."); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast(okMsg), fallback);
+  else fallback();
+}
+
+function ticketNotes() {
+  const out = [];
+  const tk = $("#f-ticket").value.trim();
+  out.push("Troubleshooting notes" + (tk ? " for " + tk : "") + " (" + new Date().toLocaleString() + ")");
+  for (const c of selectedCats()) {
+    out.push("", "== " + c.name + " ==");
+    c.steps.forEach(([t], i) => out.push((checks[c.id + ":" + i] ? "[x] " : "[ ] ") + t));
+  }
+  return out.join("\n");
+}
+
+function zipBlob() {
+  const cats = selectedCats();
+  return makeZip([
+    { name: "Helpdesk-Diagnostics.ps1", data: utf8Bom(currentScript) },
+    { name: "Run-Diagnostics.cmd", data: ascii(LAUNCHER) },
+    { name: "README.txt", data: ascii(readme(cats)) }
+  ]);
+}
+function zipName() { const tk = $("#f-ticket").value.trim().replace(/[^A-Za-z0-9_-]/g, ""); return "Helpdesk-Diagnostics" + (tk ? "_" + tk : "") + ".zip"; }
+
+function localDownload(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+
+$("#dlZip").addEventListener("click", () => {
+  if (!selected.size) { toast("Pick at least one issue first."); return; }
+  const blob = zipBlob(), name = zipName();
+  if (!inViewer && !window.claude) { localDownload(blob, name); return; }
+  if (!downloadsApi) { toast("Downloads aren't available in this view. Use Copy script instead."); return; }
+  downloadsApi.save({ filename: name, data: blob }).then(() => toast("Saved " + name)).catch(err => {
+    const code = err && err.code;
+    if (code === "declined") return;
+    if (code === "rate_limited") toast("A save prompt is already open. Try again in a moment.");
+    else toast("Download isn't available here. Use Copy script instead.");
+  });
+});
+$("#dlPs1").addEventListener("click", () => localDownload(new Blob([utf8Bom(currentScript)], { type: "text/plain" }), "Helpdesk-Diagnostics.ps1"));
+$("#copyScript").addEventListener("click", () => copyText(currentScript, "Script copied. Paste it into PowerShell on the user's PC."));
+$("#copyNotes").addEventListener("click", () => copyText(ticketNotes(), "Notes copied. Paste them into the ticket."));
+$("#resetChecks").addEventListener("click", () => { for (const c of selectedCats()) c.steps.forEach((_, i) => delete checks[c.id + ":" + i]); store.set("checks", checks); renderGuides(); toast("Checkmarks cleared for the selected issues."); });
+$("#selAll").addEventListener("click", () => { selected = new Set(CATS.map(c => c.id)); renderPicker(); update(); });
+$("#selNone").addEventListener("click", () => { selected = new Set(); renderPicker(); update(); });
+$("#tab-guide").addEventListener("click", () => showTab("guide"));
+$("#tab-script").addEventListener("click", () => showTab("script"));
+["#f-ticket", "#f-tech", "#f-shares", "#f-urls", "#f-mail", "#f-app", "#t-open", "#t-ext"].forEach(id => $(id).addEventListener("input", renderScript));
+["#t-open", "#t-ext"].forEach(id => $(id).addEventListener("change", renderScript));
+
+renderPicker();
+update();
+showTab(store.get("tab", "guide"));
+</script>
+</body>
+</html>
