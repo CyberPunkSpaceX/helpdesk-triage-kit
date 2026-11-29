@@ -9,7 +9,7 @@ services:
     image: ghcr.io/cyberpunkspacex/helpdesk-triage-kit:latest
     ports:
       - target: 8080
-        published: 8089
+        published: 8091
         protocol: tcp
         mode: ingress
     deploy:

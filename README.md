@@ -30,7 +30,7 @@ site/index.html                        the whole app (HTML + CSS + JS, no build 
 nginx.conf                             static server config + security headers
 Dockerfile                             nginx-unprivileged image, port 8080
 .github/workflows/build.yml            builds ghcr.io/cyberpunkspacex/helpdesk-triage-kit on every push to main
-deploy/helpdesk-triage-kit-stack.yml   Docker Swarm stack, published on port 8089
+deploy/helpdesk-triage-kit-stack.yml   Docker Swarm stack, published on port 8091
 ```
 
 ## Editing
@@ -42,10 +42,12 @@ The PowerShell sits inside JavaScript `String.raw` templates, so it must not con
 Run it locally by opening `site/index.html` in a browser, or:
 
 ```bash
-docker build -t triagekit . && docker run --rm -p 8089:8080 triagekit
+docker build -t triagekit . && docker run --rm -p 8091:8080 triagekit
 ```
 
 ## Deploy (homelab swarm)
+
+Port **8091** on the swarm (8089 is taken by another service on SWARM-01). NPM proxy host #22, NetBox service #50, ITFlow doc #8. Production pins the image by digest in `/home/claude/projects/helpdesk-triage-kit/helpdesk-triage-kit-stack.yml`.
 
 Merging to `main` builds `:latest` and `:sha-<short>`. On SWARM-01:
 
