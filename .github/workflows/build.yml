@@ -1,0 +1,58 @@
+name: Build image
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/cyberpunkspacex/helpdesk-triage-kit
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the page has no stray non-ASCII in the PowerShell blocks
+        run: |
+          python3 - <<'PY'
+          import re, sys
+          s = open('site/index.html', encoding='utf-8').read()
+          blocks = re.findall(r'String\.raw`(.*?)`', s, re.S)
+          bad = [b for b in blocks if '${' in b]
+          if not blocks or bad:
+              sys.exit('PowerShell blocks missing or contain ${ (would break the JS template)')
+          print(f'{len(blocks)} PowerShell blocks OK')
+          PY
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=short
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: REVISION=${{ github.sha }}

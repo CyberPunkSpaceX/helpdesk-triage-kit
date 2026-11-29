@@ -1,0 +1,31 @@
+# Docker Swarm stack for the Helpdesk Triage Kit.
+# Stateless static site: no volumes, no database, nothing to back up.
+# Deploy (on a manager, logged in to ghcr.io with the read-only token):
+#   docker stack deploy --with-registry-auth -c helpdesk-triage-kit-stack.yml triagekit
+version: "3.8"
+
+services:
+  web:
+    image: ghcr.io/cyberpunkspacex/helpdesk-triage-kit:latest
+    ports:
+      - target: 8080
+        published: 8089
+        protocol: tcp
+        mode: ingress
+    deploy:
+      replicas: 2
+      placement:
+        max_replicas_per_node: 1
+      update_config:
+        order: start-first
+        parallelism: 1
+        failure_action: rollback
+      restart_policy:
+        condition: any
+      resources:
+        limits:
+          memory: 64M
+    read_only: true
+    volumes:
+      - type: tmpfs
+        target: /tmp
