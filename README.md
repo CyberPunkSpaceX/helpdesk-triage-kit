@@ -2,11 +2,9 @@
 
 A web page for helpdesk staff. Tick the symptoms, follow the step-by-step guide, and generate a **read-only PowerShell diagnostic script** that writes a report to `C:\Temp` on the user's PC. Red flags go at the top of the report, so you can blame DNS with evidence.
 
-Live (homelab): https://triage.cyberpunkx.ca (LAN and NetBird only)
-
 ## What's in it
 
-16 issue categories, each with a guide and a block of diagnostic checks:
+16 issue categories, each with a guide (with pictures for the trickiest steps) and a block of diagnostic checks:
 
 | Group | Categories |
 |---|---|
@@ -45,14 +43,13 @@ Run it locally by opening `site/index.html` in a browser, or:
 docker build -t triagekit . && docker run --rm -p 8091:8080 triagekit
 ```
 
-## Deploy (homelab swarm)
+## Deploy (Docker Swarm)
 
-Port **8091** on the swarm (8089 is taken by another service on SWARM-01). NPM proxy host #22, NetBox service #50, ITFlow doc #8. Production pins the image by digest in `/home/claude/projects/helpdesk-triage-kit/helpdesk-triage-kit-stack.yml`.
+The stack publishes port **8091**. Production pins the image by digest in its own copy of the stack file.
 
-Merging to `main` builds `:latest` and `:sha-<short>`. On SWARM-01:
+Merging to `main` builds `:latest` and `:sha-<short>`. On a swarm manager, from the folder holding the stack file:
 
 ```bash
-cd /home/claude/projects/helpdesk-triage-kit
 docker stack deploy --with-registry-auth -c helpdesk-triage-kit-stack.yml triagekit
 ```
 
