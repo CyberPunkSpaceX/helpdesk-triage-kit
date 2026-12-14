@@ -147,6 +147,56 @@ pre.code .k { color: var(--code-key); font-weight: 600; }
 .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: 14px; box-shadow: 0 6px 24px #0004; z-index: 50; max-width: calc(100vw - 32px); }
 textarea.clip { position: fixed; left: -9999px; top: 0; }
 @media (prefers-reduced-motion: no-preference) { .cat, .btn, .chip { transition: background .12s, border-color .12s; } }
+/* Guide pictures (inline SVG, themed by the variables above) */
+figure.fig { margin: 10px 0 4px; max-width: 600px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+figure.fig svg { display: block; width: 100%; height: auto; }
+figure.fig figcaption { font-size: 12.5px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+#guides.nofig figure.fig { display: none; }
+.fig text { font-family: var(--font-body); font-size: 12px; fill: var(--ink); white-space: pre; }
+.fig text.mono { font-family: var(--font-mono); font-size: 11.5px; }
+.fig text.sm { font-size: 10.5px; }
+.fig text.mono.sm { font-size: 10px; }
+.fig text.tiny { font-size: 9px; }
+.fig text.h { font-family: var(--font-display); font-size: 15px; font-weight: 600; }
+.fig .b { font-weight: 600; }
+.fig .mut { fill: var(--muted); }
+.fig .bad { fill: var(--fail); }
+.fig .ok { fill: var(--ok); }
+.fig .warn { fill: var(--tape); }
+.fig .acc { fill: var(--accent); }
+.fig text.on-acc, .fig .knob { fill: var(--accent-ink); }
+.fig .w-body { fill: var(--surface); stroke: var(--line); }
+.fig .w-bar { fill: var(--surface-2); }
+.fig .w-bar.line { stroke: var(--line); }
+.fig .panel, .fig .key { fill: var(--surface); stroke: var(--line); }
+.fig .key { stroke-width: 1.5; }
+.fig .ln { stroke: var(--line); fill: none; }
+.fig .ln-mut { stroke: var(--muted); stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.fig .outline { fill: none; stroke: var(--line); }
+.fig .hl-bad { fill: color-mix(in srgb, var(--fail) 13%, var(--surface)); stroke: var(--fail); }
+.fig .hl-warn { fill: color-mix(in srgb, var(--tape) 15%, var(--surface)); stroke: var(--tape); }
+.fig .hl-ok { fill: color-mix(in srgb, var(--ok) 13%, var(--surface)); stroke: var(--ok); }
+.fig .hl-acc { fill: color-mix(in srgb, var(--accent) 12%, var(--surface)); stroke: var(--accent); }
+.fig .soft { fill-opacity: .55; stroke: none; }
+.fig .tog-off { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.fig .dark { fill: color-mix(in srgb, var(--muted) 35%, var(--surface)); }
+.fig .ar { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.fig .arh { fill: var(--muted); }
+.fig .ar.bad { stroke: var(--fail); } .fig .arh.bad { fill: var(--fail); }
+.fig .ar.acc { stroke: var(--accent); } .fig .arh.acc { fill: var(--accent); }
+.fig .ar.dash { stroke-dasharray: 5 3; stroke-width: 2.5; }
+.fig .x { stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+.fig .badge { fill: var(--surface); stroke: var(--line); }
+.fig .accf { fill: var(--accent); } .fig .mutf { fill: var(--muted); } .fig .faint { fill: var(--muted); opacity: .35; }
+.fig .seg1 { fill: var(--accent); } .fig .seg2 { fill: color-mix(in srgb, var(--accent) 55%, var(--surface)); }
+.fig .seg3 { fill: var(--tape); } .fig .seg4 { fill: color-mix(in srgb, var(--tape) 55%, var(--surface)); }
+.fig .seg5 { fill: color-mix(in srgb, var(--muted) 55%, var(--surface)); } .fig .segfree { fill: var(--surface); stroke: var(--fail); stroke-dasharray: 3 2; }
+.fig .con-bg { fill: var(--code-bg); stroke: var(--line); }
+.fig text.con { fill: var(--code-ink); }
+.fig text.dim { fill: var(--code-dim); }
+.fig text.cbad { fill: #ff8a7e; } .fig text.cok { fill: #6fe0a6; }
+.fig .con-hl-bad { fill: rgba(255, 122, 110, .16); stroke: #ff7a6e; }
+.fig .con-hl-ok { fill: rgba(95, 211, 154, .16); stroke: #5fd39a; }
 </style>
 </head>
 <body>
@@ -183,6 +233,7 @@ textarea.clip { position: fixed; left: -9999px; top: 0; }
           <div class="left" id="guideSummary"></div>
           <div class="right">
             <button class="btn" id="copyNotes" type="button">Copy as ticket notes</button>
+            <button class="btn" id="toggleFigs" type="button" aria-pressed="false">Hide pictures</button>
             <button class="btn" id="resetChecks" type="button">Reset checkmarks</button>
           </div>
         </div>
@@ -1573,6 +1624,323 @@ function utf8Bom(text) { const b = new TextEncoder().encode(text); const out = n
 function ascii(text) { return new TextEncoder().encode(text); }
 
 /* ============================================================
+   GUIDE PICTURES: hand-drawn inline SVG mock-ups and diagrams.
+   Self-contained (no image files), themed by the page's CSS
+   variables so they follow light/dark mode. Keyed by category id
+   and step title in FIGS below.
+   ============================================================ */
+const fx = {
+  e: s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
+  n: v => Math.round(v * 10) / 10,
+  t(x, y, s, c = "", a = "") { return `<text x="${x}" y="${y}" class="${c}" ${a}>${fx.e(s)}</text>`; },
+  tm(x, y, s, c = "") { return fx.t(x, y, s, c, 'text-anchor="middle"'); },
+  te(x, y, s, c = "") { return fx.t(x, y, s, c, 'text-anchor="end"'); },
+  r(x, y, w, h, c, rx = 4) { return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${c}"/>`; },
+  l(x1, y1, x2, y2, c = "ln") { return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${c}"/>`; },
+  arrow(x1, y1, x2, y2, c = "") {
+    const a = Math.atan2(y2 - y1, x2 - x1), s = 7, n = fx.n;
+    const p = [[x2, y2], [x2 - s * Math.cos(a - 0.45), y2 - s * Math.sin(a - 0.45)], [x2 - s * Math.cos(a + 0.45), y2 - s * Math.sin(a + 0.45)]];
+    return fx.l(x1, y1, n(x2 - 5 * Math.cos(a)), n(y2 - 5 * Math.sin(a)), "ar " + c) +
+      `<polygon points="${p.map(q => n(q[0]) + "," + n(q[1])).join(" ")}" class="arh ${c}"/>`;
+  },
+  // A generic app window: frame, title bar, minimise / maximise / close glyphs.
+  win(x, y, w, h, title) {
+    const cx = x + w - 66, cy = y + 14;
+    return fx.r(x, y, w, h, "w-body", 8) + `<path d="M${x + 8} ${y}h${w - 16}a8 8 0 0 1 8 8v20h-${w}v-20a8 8 0 0 1 8-8z" class="w-bar"/>` +
+      fx.l(x, y + 28, x + w, y + 28) + fx.t(x + 12, y + 18, title, "sm b") +
+      fx.l(cx, cy, cx + 10, cy, "ln-mut") + `<rect x="${cx + 24}" y="${cy - 5}" width="10" height="10" class="ln-mut"/>` +
+      fx.l(cx + 48, cy - 5, cx + 58, cy + 5, "ln-mut") + fx.l(cx + 58, cy - 5, cx + 48, cy + 5, "ln-mut");
+  },
+  // A PowerShell-style console. lines: [text, class] where class is "", "dim", "cbad" or "cok".
+  con(x, y, w, h, lines, hl = {}) {
+    let s = fx.r(x, y, w, h, "con-bg", 8);
+    lines.forEach(([txt, c], i) => {
+      const ly = y + 24 + i * 18;
+      if (hl[i]) s += fx.r(x + 8, ly - 13, hl[i][0], 18, "con-hl-" + hl[i][1], 3);
+      s += fx.t(x + 14, ly, txt, "mono con " + (c || ""));
+    });
+    return s;
+  },
+  toggle(x, y, on) {
+    return on ? fx.r(x, y, 40, 18, "acc", 9) + `<circle cx="${x + 31}" cy="${y + 9}" r="5" class="knob"/>`
+      : fx.r(x, y, 40, 18, "tog-off", 9) + `<circle cx="${x + 9}" cy="${y + 9}" r="5" class="mut"/>`;
+  },
+  box(x, y, w, h, title, sub, c = "panel") {
+    return fx.r(x, y, w, h, c, 8) + fx.tm(x + w / 2, y + h / 2 - 3, title, "b") + (sub ? fx.tm(x + w / 2, y + h / 2 + 14, sub, "mono sm mut") : "");
+  },
+  svg(h, label, inner) {
+    return `<svg viewBox="0 0 560 ${h}" role="img" aria-label="${fx.e(label)}" xmlns="http://www.w3.org/2000/svg" xml:space="preserve">${inner}</svg>`;
+  },
+  cloud(cx, cy, c) {
+    return `<g class="${c}"><circle cx="${cx - 8}" cy="${cy + 2}" r="9"/><circle cx="${cx + 4}" cy="${cy - 3}" r="12"/><circle cx="${cx + 14}" cy="${cy + 4}" r="7"/><rect x="${cx - 17}" y="${cy + 2}" width="31" height="9" rx="4"/></g>`;
+  },
+  monitor(x, y, lit, label) {
+    return fx.r(x, y, 42, 28, lit ? "acc" : "dark", 3) + fx.l(x + 21, y + 28, x + 21, y + 34, "ln-mut") + fx.l(x + 13, y + 34, x + 29, y + 34, "ln-mut") +
+      (label ? fx.tm(x + 21, y + 19, label, "b on-acc") : "");
+  },
+  chev(x, y, open) {
+    return open ? `<polygon points="${x},${y - 6} ${x + 8},${y - 6} ${x + 4},${y - 1}" class="mut"/>` : `<polygon points="${x + 1},${y - 9} ${x + 6},${y - 5} ${x + 1},${y - 1}" class="mut"/>`;
+  }
+};
+
+const FIGS = {
+  printing: {
+    "Check the queue": {
+      cap: "One errored job at the top of the queue blocks every job behind it. Cancel the culprit, not the innocent bystanders.",
+      svg: () => {
+        let s = fx.win(8, 8, 544, 180, "Finance-Floor2 - Print queue");
+        s += fx.t(22, 56, "Document name", "sm mut") + fx.t(250, 56, "Status", "sm mut") + fx.t(400, 56, "Owner", "sm mut") + fx.te(536, 56, "Pages", "sm mut") + fx.l(14, 64, 546, 64);
+        const rows = [["Q3-budget-FINAL-v7.xlsx", "Error - Printing", "jsmith", "412", "bad"], ["Invoice_1043.pdf", "Waiting", "akhan", "2"], ["Boarding pass.pdf", "Waiting", "mlee", "1"], ["Cat meme (urgent).png", "Waiting since Tuesday", "jsmith", "1"]];
+        rows.forEach((r, i) => {
+          const y = 68 + i * 28;
+          if (r[4]) s += fx.r(14, y, 532, 26, "hl-bad", 4);
+          s += fx.t(22, y + 17, r[0], r[4] ? "b" : "") + fx.t(250, y + 17, r[1], r[4] ? "bad b" : "mut") + fx.t(400, y + 17, r[2]) + fx.te(536, y + 17, r[3]);
+        });
+        return fx.svg(196, "Mock print queue: the first job shows Error - Printing, the three jobs behind it are stuck on Waiting.", s);
+      }
+    }
+  },
+  web: {
+    "Read the actual error": {
+      cap: "The error text already tells you which layer broke. Read it before you clear anything.",
+      svg: () => {
+        const rows = [["DNS_PROBE_FINISHED_NXDOMAIN", "Name resolution (DNS)", "hl-acc"], ["ERR_CONNECTION_TIMED_OUT", "Network or firewall", "hl-warn"], ["NET::ERR_CERT_DATE_INVALID", "Certificate, or the PC clock", "hl-warn"], ["403 / 404 / 500", "The site answered. Not the PC.", "hl-ok"]];
+        let s = fx.t(14, 16, "What the browser says", "sm mut") + fx.t(310, 16, "What it means", "sm mut");
+        rows.forEach((r, i) => {
+          const y = 26 + i * 44;
+          s += fx.r(10, y, 252, 34, "panel", 6) + fx.t(22, y + 22, r[0], "mono") + fx.arrow(268, y + 17, 302, y + 17) + fx.r(306, y, 244, 34, r[2], 6) + fx.t(318, y + 22, r[1], "b");
+        });
+        return fx.svg(206, "Diagram mapping browser errors to causes: DNS_PROBE means DNS, timed out means network or firewall, certificate date errors mean the certificate or the clock, HTTP 403, 404 or 500 means the site answered.", s);
+      }
+    }
+  },
+  shares: {
+    "Test name and port": {
+      cap: "Walk the path left to right. Wherever it stops is where the problem lives.",
+      svg: () => {
+        const b = [["User's PC", "net use"], ["Name to IP", "Resolve-DnsName"], ["TCP port 445", "Test-NetConnection"], ["\\\\server\\share", "permissions"]];
+        const fail = [["Start here", ""], ["Fails? DNS.", "Try the IP to prove it."], ["Fails? Firewall,", "VPN, or a home ISP."], ["Access denied?", "Permissions or creds."]];
+        let s = "";
+        b.forEach((v, i) => {
+          const x = 10 + i * 140;
+          s += fx.box(x, 16, 120, 56, v[0], v[1]);
+          if (i < 3) s += fx.arrow(x + 122, 44, x + 138, 44);
+          if (i) s += fx.l(x + 60, 74, x + 60, 86, "ar bad") + fx.tm(x + 60, 102, fail[i][0], "sm bad b") + fx.tm(x + 60, 118, fail[i][1], "sm mut");
+          else s += fx.tm(x + 60, 102, fail[i][0], "sm mut");
+        });
+        return fx.svg(130, "Diagram: User's PC, then name resolution, then TCP port 445, then the share. DNS failures, port failures and access denied each point to a different cause.", s);
+      }
+    }
+  },
+  network: {
+    "Look at the IP address": {
+      cap: "A 169.254 address and an empty gateway: DHCP never answered, so this PC is talking to itself.",
+      svg: () => fx.svg(150, "Mock ipconfig output showing IPv4 address 169.254.37.112 and a blank default gateway, both highlighted.",
+        fx.con(8, 8, 544, 134, [["PS C:\\> ipconfig", "dim"], ["Wireless LAN adapter Wi-Fi:", ""], ["   IPv4 Address. . . . . : 169.254.37.112", ""], ["   Subnet Mask . . . . . : 255.255.0.0", ""], ["   Default Gateway . . . :", ""], ["", ""]], { 2: [300, "bad"], 4: [300, "bad"] }) +
+        fx.t(330, 68, "169.254 = DHCP ghosted you", "sm cbad b") + fx.t(330, 104, "blank = no way out", "sm cbad b"))
+    },
+    "Ping in layers": {
+      cap: "Ping each hop in order. The first one that fails tells you whose problem it is.",
+      svg: () => {
+        const b = [["This PC", "ipconfig"], ["Gateway", "192.168.1.1"], ["Internet by IP", "1.1.1.1"], ["Internet by name", "microsoft.com"]];
+        const fail = [["Fails: cable, Wi-Fi,", "local network"], ["Fails: router, ISP", "or firewall"], ["IP fine, name fails:", "DNS. Obviously."]];
+        let s = "";
+        b.forEach((v, i) => { const x = 10 + i * 140; s += fx.box(x, 16, 120, 52, v[0], v[1]); if (i < 3) s += fx.arrow(x + 122, 42, x + 138, 42); });
+        fail.forEach((f, i) => { const x = 140 + i * 140; s += fx.l(x, 52, x, 82, "ar bad") + fx.tm(x, 98, f[0], "sm bad b") + fx.tm(x, 114, f[1], "sm mut"); });
+        s += fx.tm(280, 146, "All three answer? The network is fine. Blame the app or the proxy.", "sm ok b");
+        return fx.svg(158, "Diagram: ping this PC, then the gateway, then 1.1.1.1, then microsoft.com. A failure at each hop points to local network, ISP or firewall, or DNS.", s);
+      }
+    }
+  },
+  vpn: {
+    "Check for overlapping home networks": {
+      cap: "Same subnet at home and at the office: the laptop thinks the server is local, so the packet never enters the tunnel.",
+      svg: () => {
+        let s = fx.tm(280, 22, "Laptop: \u201cWhere is 192.168.1.20?\u201d   Home router: \u201cRight here, probably.\u201d", "sm mut");
+        s += fx.box(10, 50, 150, 74, "Home network", "192.168.1.0/24", "hl-warn");
+        s += fx.box(205, 60, 150, 54, "Laptop", "192.168.1.57");
+        s += fx.r(400, 50, 150, 74, "hl-acc", 8) + fx.tm(475, 72, "Office network", "b") + fx.tm(475, 88, "192.168.1.0/24", "mono sm mut") + fx.tm(475, 110, "file server .20", "sm mut");
+        s += fx.l(357, 87, 398, 87, "ar acc dash") + fx.tm(378, 80, "VPN", "sm acc b");
+        s += fx.arrow(203, 87, 163, 87, "bad") + fx.tm(183, 104, "lost", "sm bad b");
+        s += fx.tm(280, 152, "Fix: change the home router's range, or have IT route it. Rebooting won't help.", "sm mut");
+        return fx.svg(164, "Diagram: home network and office network both use 192.168.1.0/24, so traffic for the office file server goes to the home network instead of the VPN tunnel.", s);
+      }
+    }
+  },
+  outlook: {
+    "Look at the status bar": {
+      cap: "The strip along the bottom of classic Outlook. Anything other than the first one is a clue.",
+      svg: () => {
+        const rows = [["All folders are up to date.   Connected", "ok"], ["Working Offline", "warn"], ["Disconnected", "bad"], ["Need Password", "bad"]];
+        let s = "";
+        rows.forEach((r, i) => {
+          const y = 10 + i * 38;
+          s += fx.r(8, y, 544, 30, "w-bar line", 4) + fx.t(20, y + 19, "Items: 1,204    Unread: 87", "sm mut") + `<circle cx="252" cy="${y + 15}" r="4" class="${r[1]}"/>` + fx.t(264, y + 19, r[0], "sm b " + (r[1] === "ok" ? "" : r[1]));
+        });
+        return fx.svg(162, "Four example Outlook status bars: up to date and connected, working offline, disconnected, and need password.", s);
+      }
+    }
+  },
+  teams: {
+    "Check Windows privacy settings": {
+      cap: "Teams counts as a desktop app. If that last switch is off, no amount of reinstalling Teams will help.",
+      svg: () => {
+        let s = fx.win(8, 8, 544, 196, "Settings") + fx.t(24, 62, "Privacy & security  >  Microphone", "h");
+        const rows = [["Microphone access", 1], ["Let apps access your microphone", 1], ["Let desktop apps access your microphone", 0]];
+        rows.forEach((r, i) => {
+          const y = 76 + i * 40;
+          s += fx.r(20, y, 520, 34, r[1] ? "panel" : "hl-bad", 6) + fx.t(34, y + 21, r[0], r[1] ? "" : "b") + fx.te(468, y + 21, r[1] ? "On" : "Off", r[1] ? "sm mut" : "sm bad b") + fx.toggle(482, y + 8, r[1]);
+        });
+        return fx.svg(212, "Mock Windows privacy settings for the microphone: the first two switches are on, Let desktop apps access your microphone is off and highlighted.", s);
+      }
+    }
+  },
+  onedrive: {
+    "Check the cloud icon": {
+      cap: "The taskbar cloud has moods. Click it and read the message before doing anything clever.",
+      svg: () => {
+        const st = [["Up to date", "relax"], ["Syncing", "give it time"], ["Paused", "resume it"], ["Error", "read the message"], ["Signed out", "sign in"]];
+        let s = fx.r(8, 8, 544, 124, "panel", 8);
+        st.forEach((v, i) => {
+          const x = 64 + i * 108, y = 50;
+          s += fx.cloud(x, y, i === 4 ? "faint" : i === 3 ? "mutf" : "accf");
+          const bx = x + 14, by = y + 12;
+          if (i === 1) s += `<circle cx="${bx}" cy="${by}" r="8" class="badge"/><path d="M${bx - 4} ${by}a4 4 0 1 1 4 4" class="ar acc"/><polygon points="${bx - 7},${by - 1} ${bx - 1},${by - 1} ${bx - 4},${by + 3}" class="arh acc"/>`;
+          if (i === 2) s += `<circle cx="${bx}" cy="${by}" r="8" class="badge"/>` + fx.r(bx - 4, by - 4, 3, 8, "mut", 1) + fx.r(bx + 1, by - 4, 3, 8, "mut", 1);
+          if (i === 3) s += `<circle cx="${bx}" cy="${by}" r="8" class="bad"/>` + fx.l(bx - 3, by - 3, bx + 3, by + 3, "x") + fx.l(bx + 3, by - 3, bx - 3, by + 3, "x");
+          if (i === 4) s += fx.l(x - 18, y + 14, x + 22, y - 16, "ar");
+          s += fx.tm(x, 98, v[0], "sm b " + (i === 3 ? "bad" : "")) + fx.tm(x, 114, v[1], "sm mut");
+        });
+        return fx.svg(140, "Five sync cloud icon states: up to date, syncing, paused, error with a red X, and signed out.", s);
+      }
+    }
+  },
+  office: {
+    "Check device registration": {
+      cap: "Scroll to SSO State. AzureAdPrt is the line that decides whether sign-in just works.",
+      svg: () => fx.svg(192, "Mock dsregcmd /status output: AzureAdJoined YES, DomainJoined NO, and AzureAdPrt YES highlighted.",
+        fx.con(8, 8, 544, 176, [["PS C:\\> dsregcmd /status", "dim"], ["+----------------------------------------+", "dim"], ["| Device State                           |", ""], ["+----------------------------------------+", "dim"], ["        AzureAdJoined : YES", ""], ["         DomainJoined : NO", ""], ["  SSO State", "dim"], ["           AzureAdPrt : YES", ""]], { 7: [230, "ok"] }) +
+        fx.t(268, 158, "YES = single sign-on works", "sm cok b") + fx.t(268, 176, "NO  = endless password prompts", "sm cbad b"))
+    }
+  },
+  slow: {
+    "Open Task Manager": {
+      cap: "Sort by Disk and Memory. A disk pinned at 100% is the classic \u201cmy PC is broken\u201d that isn't.",
+      svg: () => {
+        let s = fx.win(8, 8, 544, 204, "Task Manager");
+        s += fx.r(352, 34, 92, 174, "hl-warn soft", 0) + fx.r(446, 34, 100, 174, "hl-bad soft", 0);
+        s += fx.t(22, 70, "Name", "sm mut") + fx.te(330, 54, "12%", "b") + fx.te(430, 54, "91%", "b warn") + fx.te(536, 54, "100%", "b bad") + fx.te(330, 70, "CPU", "sm mut") + fx.te(430, 70, "Memory", "sm mut") + fx.te(536, 70, "Disk", "sm mut") + fx.l(14, 78, 546, 78);
+        const rows = [["Security scan (full, at 10 AM)", "2%", "180 MB", "38 MB/s"], ["Browser (43 tabs)", "6%", "3,900 MB", "1 MB/s"], ["Chat app", "3%", "1,100 MB", "0.1 MB/s"], ["Updater nobody asked for", "1%", "60 MB", "22 MB/s"]];
+        rows.forEach((r, i) => {
+          const y = 80 + i * 30;
+          if (i) s += fx.l(14, y, 546, y);
+          s += fx.t(22, y + 19, r[0]) + fx.te(330, y + 19, r[1], "mono") + fx.te(430, y + 19, r[2], "mono") + fx.te(536, y + 19, r[3], "mono");
+        });
+        return fx.svg(220, "Mock Task Manager: CPU 12 percent, memory 91 percent, disk 100 percent, with a full security scan and an updater using the most disk.", s);
+      }
+    }
+  },
+  disk: {
+    "Measure first": {
+      cap: "Write down the free space before you start so you can show off afterwards. Downloads is where installers go to retire.",
+      svg: () => {
+        const seg = [["System", 38, "seg1"], ["Apps", 52, "seg2"], ["Downloads", 64, "seg3"], ["Temp files", 21, "seg4"], ["Other", 49, "seg5"], ["Free", 13, "segfree"]];
+        let s = fx.t(16, 26, "Local Disk (C:)", "h") + fx.te(544, 26, "13 GB free of 237 GB", "b bad");
+        let x = 16;
+        seg.forEach(v => { const w = v[1] / 237 * 528; s += `<rect x="${fx.n(x)}" y="38" width="${fx.n(w)}" height="26" class="${v[2]}"/>`; x += w; });
+        s += fx.r(16, 38, 528, 26, "outline", 4);
+        seg.forEach((v, i) => { const lx = 16 + (i % 3) * 180, ly = 92 + Math.floor(i / 3) * 22; s += fx.r(lx, ly - 10, 11, 11, v[2], 2) + fx.t(lx + 18, ly, v[0] + "  " + v[1] + " GB", v[2] === "segfree" ? "sm bad b" : "sm"); });
+        return fx.svg(132, "Storage bar for drive C: 237 GB total with only 13 GB free. Downloads uses 64 GB, apps 52 GB, other 49 GB, system 38 GB and temp files 21 GB.", s);
+      }
+    }
+  },
+  updates: {
+    "Check what it's actually saying": {
+      cap: "Copy the exact error code. That hex number is the whole story; the rest is decoration.",
+      svg: () => {
+        let s = fx.win(8, 8, 544, 156, "Settings") + fx.t(24, 62, "Windows Update", "h");
+        s += fx.r(20, 76, 520, 74, "hl-bad", 6) + fx.t(34, 100, "Cumulative Update for Windows (KB5xxxxxx)", "b") + fx.t(34, 122, "Install error - 0x800f0922", "mono bad b") + fx.t(34, 140, "\u2190 this bit. Search it with the KB number.", "sm mut");
+        s += fx.r(456, 96, 70, 26, "panel", 5) + fx.tm(491, 113, "Retry", "sm b");
+        return fx.svg(172, "Mock Windows Update page showing a cumulative update with Install error 0x800f0922 highlighted.", s);
+      }
+    }
+  },
+  display: {
+    "Press Win+P and Win+Ctrl+Shift+B": {
+      cap: "Win+P cycles these four modes. The one the user wants is almost always Extend.",
+      svg: () => {
+        let s = fx.r(16, 10, 40, 26, "key", 5) + fx.tm(36, 28, "Win", "sm b") + fx.tm(68, 28, "+", "b mut") + fx.r(80, 10, 28, 26, "key", 5) + fx.tm(94, 28, "P", "sm b");
+        const modes = [["PC screen only", [1, 0], ["1", ""]], ["Duplicate", [1, 1], ["1", "1"]], ["Extend", [1, 1], ["1", "2"]], ["Second screen only", [0, 1], ["", "1"]]];
+        modes.forEach((m, i) => {
+          const x = 16 + i * 134, y = 48;
+          s += fx.r(x, y, 124, 92, i === 2 ? "hl-acc" : "panel", 8) + fx.monitor(x + 14, y + 14, m[1][0], m[2][0]) + fx.monitor(x + 68, y + 14, m[1][1], m[2][1]) + fx.tm(x + 62, y + 72, m[0], "sm b");
+        });
+        return fx.svg(150, "The four Win+P display modes: PC screen only, Duplicate, Extend, and Second screen only.", s);
+      }
+    }
+  },
+  devices: {
+    "Check Device Manager": {
+      cap: "A yellow triangle means Windows met the device and didn't get along with it. Uninstall it, then scan for hardware changes.",
+      svg: () => {
+        let s = fx.win(8, 8, 544, 214, "Device Manager");
+        const rows = [[0, 1, "DESKTOP-4F2K9"], [1, 0, "Audio inputs and outputs"], [1, 0, "Bluetooth"], [1, 1, "Human Interface Devices"], [2, -1, "USB Input Device"], [2, -2, "Unknown USB Device (Device Descriptor Request Failed)"], [1, 0, "Keyboards"], [1, 0, "Mice and other pointing devices"]];
+        rows.forEach((r, i) => {
+          const y = 56 + i * 22, x = 22 + r[0] * 22;
+          if (r[1] === -2) s += fx.r(x - 6, y - 15, 470, 22, "hl-warn", 4) + `<polygon points="${x + 7},${y - 12} ${x + 15},${y + 2} ${x - 1},${y + 2}" class="warn"/>` + fx.tm(x + 7, y + 1, "!", "tiny b on-acc");
+          else if (r[1] >= 0) s += fx.chev(x, y, r[1]);
+          s += fx.t(x + (r[1] < 0 ? 22 : 14), y, r[2], r[0] === 0 || r[1] === -2 ? "b" : "");
+        });
+        return fx.svg(230, "Mock Device Manager tree with Human Interface Devices expanded and an Unknown USB Device marked with a yellow warning triangle.", s);
+      }
+    }
+  },
+  crashes: {
+    "Check the event log": {
+      cap: "Event 1000 names the app and, more usefully, the faulting module. Here a plugin is the one holding the knife.",
+      svg: () => {
+        let s = fx.win(8, 8, 544, 214, "Event Viewer - Windows Logs > Application");
+        s += fx.t(22, 52, "Level", "sm mut") + fx.t(120, 52, "Date and time", "sm mut") + fx.t(270, 52, "Source", "sm mut") + fx.te(536, 52, "Event ID", "sm mut") + fx.l(14, 60, 546, 60);
+        const rows = [["Error", "2026-12-14 09:41", "Application Error", "1000", 1], ["Information", "2026-12-14 09:40", "Windows Error Reporting", "1001", 0], ["Error", "2026-12-14 09:12", "Application Hang", "1002", 0]];
+        rows.forEach((r, i) => {
+          const y = 62 + i * 24;
+          if (r[4]) s += fx.r(14, y, 532, 22, "hl-bad", 4);
+          s += `<circle cx="27" cy="${y + 11}" r="5" class="${r[0] === "Error" ? "bad" : "acc"}"/>` + fx.t(38, y + 15, r[0], "sm") + fx.t(120, y + 15, r[1], "sm mono") + fx.t(270, y + 15, r[2], "sm") + fx.te(536, y + 15, r[3], "sm mono b");
+        });
+        s += fx.r(20, 140, 520, 74, "panel", 6) + fx.t(32, 160, "Faulting application name: excel.exe", "mono") + fx.r(26, 167, 300, 18, "hl-bad", 3) + fx.t(32, 180, "Faulting module name: SketchyAddin64.dll", "mono b") + fx.t(32, 200, "Exception code: 0xc0000005", "mono mut");
+        s += fx.arrow(420, 176, 336, 176, "bad") + fx.t(426, 180, "the actual culprit", "sm bad b");
+        return fx.svg(230, "Mock Event Viewer: an Application Error event 1000 is highlighted, and its details show the faulting module SketchyAddin64.dll.", s);
+      }
+    }
+  },
+  login: {
+    "Hunt the lockout source": {
+      cap: "Unlocking the account fixes nothing while any of these still has the old password. Find them all, or see you in an hour.",
+      svg: () => {
+        let s = fx.tm(280, 16, "Each one keeps retrying the old password until the domain gives up", "sm mut");
+        s += fx.box(205, 100, 150, 50, "jsmith", "", "hl-bad") + fx.tm(280, 139, "LOCKED (again)", "sm bad b");
+        const src = ["Phone mail app", "Credential Manager", "Mapped drive", "Scheduled task", "Service as the user", "Old PC, still signed in"];
+        src.forEach((v, i) => {
+          const left = i < 3, y = 30 + (i % 3) * 78, x = left ? 10 : 400;
+          s += fx.r(x, y, 150, 34, "panel", 6) + fx.tm(x + 75, y + 22, v, "sm b");
+          s += left ? fx.arrow(162, y + 17, 203, 108 + (i % 3) * 17, "bad") : fx.arrow(398, y + 17, 357, 108 + (i % 3) * 17, "bad");
+        });
+        return fx.svg(232, "Diagram: a locked account in the middle, with arrows from a phone mail app, Credential Manager, a mapped drive, a scheduled task, a service and an old PC, each still using the old password.", s);
+      }
+    }
+  }
+};
+
+function figureFor(catId, stepTitle) {
+  const f = FIGS[catId] && FIGS[catId][stepTitle];
+  if (!f) return null;
+  const fig = document.createElement("figure"); fig.className = "fig";
+  fig.innerHTML = f.svg(); // static, author-written SVG
+  const cap = document.createElement("figcaption"); cap.textContent = f.cap; fig.appendChild(cap);
+  return fig;
+}
+
+/* ============================================================
    UI
    ============================================================ */
 const $ = s => document.querySelector(s);
@@ -1645,6 +2013,7 @@ function renderGuides() {
       const tt = document.createElement("div"); tt.className = "t"; tt.textContent = t;
       const dd = document.createElement("div"); dd.className = "d"; dd.innerHTML = d; // static, author-written content
       body.append(tt, dd);
+      const fig = figureFor(c.id, t); if (fig) body.appendChild(fig);
       li.append(cb, body); ol.appendChild(li);
     });
     total += c.steps.length; done += cd;
@@ -1760,6 +2129,9 @@ $("#copyNotes").addEventListener("click", () => copyText(ticketNotes(), "Notes c
 $("#resetChecks").addEventListener("click", () => { for (const c of selectedCats()) c.steps.forEach((_, i) => delete checks[c.id + ":" + i]); store.set("checks", checks); renderGuides(); toast("Checkmarks cleared for the selected issues."); });
 $("#selAll").addEventListener("click", () => { selected = new Set(CATS.map(c => c.id)); renderPicker(); update(); });
 $("#selNone").addEventListener("click", () => { selected = new Set(); renderPicker(); update(); });
+function applyFigs() { const off = store.get("nofig", false); $("#guides").classList.toggle("nofig", off); const b = $("#toggleFigs"); b.textContent = off ? "Show pictures" : "Hide pictures"; b.setAttribute("aria-pressed", off); }
+$("#toggleFigs").addEventListener("click", () => { store.set("nofig", !store.get("nofig", false)); applyFigs(); });
+applyFigs();
 $("#tab-guide").addEventListener("click", () => showTab("guide"));
 $("#tab-script").addEventListener("click", () => showTab("script"));
 ["#f-ticket", "#f-tech", "#f-shares", "#f-urls", "#f-mail", "#f-app", "#t-open", "#t-ext"].forEach(id => $(id).addEventListener("input", renderScript));
