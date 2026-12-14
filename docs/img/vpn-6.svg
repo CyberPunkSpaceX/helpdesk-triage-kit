@@ -1,0 +1,45 @@
+<svg viewBox="-10 -10 580 184" width="580" height="184" role="img" aria-label="Diagram: home network and office network both use 192.168.1.0/24, so traffic for the office file server goes to the home network instead of the VPN tunnel." xmlns="http://www.w3.org/2000/svg" xml:space="preserve"><style>text { font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif; font-size: 12px; fill: #131925; white-space: pre; }
+text.mono { font-family: Consolas, "Cascadia Mono", "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; }
+text.sm { font-size: 10.5px; }
+text.mono.sm { font-size: 10px; }
+text.tiny { font-size: 9px; }
+text.h { font-family: "Segoe UI", "Space Grotesk", system-ui, sans-serif; font-size: 15px; font-weight: 600; }
+.b { font-weight: 600; }
+.mut { fill: #586378; }
+.bad { fill: #c0362c; }
+.ok { fill: #1d7a4a; }
+.warn { fill: #b77900; }
+.acc { fill: #2b4fd4; }
+text.on-acc, .knob { fill: #ffffff; }
+.w-body { fill: #ffffff; stroke: #d6dce6; }
+.w-bar { fill: #f6f8fb; }
+.w-bar.line { stroke: #d6dce6; }
+.panel, .key { fill: #ffffff; stroke: #d6dce6; }
+.key { stroke-width: 1.5; }
+.ln { stroke: #d6dce6; fill: none; }
+.ln-mut { stroke: #586378; stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.outline { fill: none; stroke: #d6dce6; }
+.hl-bad { fill: #f7e5e4; stroke: #c0362c; }
+.hl-warn { fill: #f4ebd9; stroke: #b77900; }
+.hl-ok { fill: #e2eee7; stroke: #1d7a4a; }
+.hl-acc { fill: #e6eafa; stroke: #2b4fd4; }
+.soft { fill-opacity: .55; stroke: none; }
+.tog-off { fill: none; stroke: #586378; stroke-width: 1.4; }
+.dark { fill: #c5c8d0; }
+.ar { stroke: #586378; stroke-width: 1.5; fill: none; }
+.arh { fill: #586378; }
+.ar.bad { stroke: #c0362c; } .arh.bad { fill: #c0362c; }
+.ar.acc { stroke: #2b4fd4; } .arh.acc { fill: #2b4fd4; }
+.ar.dash { stroke-dasharray: 5 3; stroke-width: 2.5; }
+.x { stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+.badge { fill: #ffffff; stroke: #d6dce6; }
+.accf { fill: #2b4fd4; } .mutf { fill: #586378; } .faint { fill: #586378; opacity: .35; }
+.seg1 { fill: #2b4fd4; } .seg2 { fill: #8a9ee7; }
+.seg3 { fill: #b77900; } .seg4 { fill: #d7b573; }
+.seg5 { fill: #a3a9b5; } .segfree { fill: #ffffff; stroke: #c0362c; stroke-dasharray: 3 2; }
+.con-bg { fill: #0f1522; stroke: #d6dce6; }
+text.con { fill: #d7deea; }
+text.dim { fill: #7d8aa3; }
+text.cbad { fill: #ff8a7e; } text.cok { fill: #6fe0a6; }
+.con-hl-bad { fill: rgba(255, 122, 110, .16); stroke: #ff7a6e; }
+.con-hl-ok { fill: rgba(95, 211, 154, .16); stroke: #5fd39a; }</style><rect x="-10" y="-10" width="580" height="184" rx="10" fill="#f6f8fb" stroke="#d6dce6"/><text x="280" y="22" class="sm mut" text-anchor="middle">Laptop: “Where is 192.168.1.20?”   Home router: “Right here, probably.”</text><rect x="10" y="50" width="150" height="74" rx="8" class="hl-warn"/><text x="85" y="84" class="b" text-anchor="middle">Home network</text><text x="85" y="101" class="mono sm mut" text-anchor="middle">192.168.1.0/24</text><rect x="205" y="60" width="150" height="54" rx="8" class="panel"/><text x="280" y="84" class="b" text-anchor="middle">Laptop</text><text x="280" y="101" class="mono sm mut" text-anchor="middle">192.168.1.57</text><rect x="400" y="50" width="150" height="74" rx="8" class="hl-acc"/><text x="475" y="72" class="b" text-anchor="middle">Office network</text><text x="475" y="88" class="mono sm mut" text-anchor="middle">192.168.1.0/24</text><text x="475" y="110" class="sm mut" text-anchor="middle">file server .20</text><line x1="357" y1="87" x2="398" y2="87" class="ar acc dash"/><text x="378" y="80" class="sm acc b" text-anchor="middle">VPN</text><line x1="203" y1="87" x2="168" y2="87" class="ar bad"/><polygon points="163,87 169.3,84 169.3,90" class="arh bad"/><text x="183" y="104" class="sm bad b" text-anchor="middle">lost</text><text x="280" y="152" class="sm mut" text-anchor="middle">Fix: change the home router's range, or have IT route it. Rebooting won't help.</text></svg>

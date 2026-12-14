@@ -1,0 +1,45 @@
+<svg viewBox="-10 -10 580 216" width="580" height="216" role="img" aria-label="Mock print queue: the first job shows Error - Printing, the three jobs behind it are stuck on Waiting." xmlns="http://www.w3.org/2000/svg" xml:space="preserve"><style>text { font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif; font-size: 12px; fill: #131925; white-space: pre; }
+text.mono { font-family: Consolas, "Cascadia Mono", "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; }
+text.sm { font-size: 10.5px; }
+text.mono.sm { font-size: 10px; }
+text.tiny { font-size: 9px; }
+text.h { font-family: "Segoe UI", "Space Grotesk", system-ui, sans-serif; font-size: 15px; font-weight: 600; }
+.b { font-weight: 600; }
+.mut { fill: #586378; }
+.bad { fill: #c0362c; }
+.ok { fill: #1d7a4a; }
+.warn { fill: #b77900; }
+.acc { fill: #2b4fd4; }
+text.on-acc, .knob { fill: #ffffff; }
+.w-body { fill: #ffffff; stroke: #d6dce6; }
+.w-bar { fill: #f6f8fb; }
+.w-bar.line { stroke: #d6dce6; }
+.panel, .key { fill: #ffffff; stroke: #d6dce6; }
+.key { stroke-width: 1.5; }
+.ln { stroke: #d6dce6; fill: none; }
+.ln-mut { stroke: #586378; stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.outline { fill: none; stroke: #d6dce6; }
+.hl-bad { fill: #f7e5e4; stroke: #c0362c; }
+.hl-warn { fill: #f4ebd9; stroke: #b77900; }
+.hl-ok { fill: #e2eee7; stroke: #1d7a4a; }
+.hl-acc { fill: #e6eafa; stroke: #2b4fd4; }
+.soft { fill-opacity: .55; stroke: none; }
+.tog-off { fill: none; stroke: #586378; stroke-width: 1.4; }
+.dark { fill: #c5c8d0; }
+.ar { stroke: #586378; stroke-width: 1.5; fill: none; }
+.arh { fill: #586378; }
+.ar.bad { stroke: #c0362c; } .arh.bad { fill: #c0362c; }
+.ar.acc { stroke: #2b4fd4; } .arh.acc { fill: #2b4fd4; }
+.ar.dash { stroke-dasharray: 5 3; stroke-width: 2.5; }
+.x { stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+.badge { fill: #ffffff; stroke: #d6dce6; }
+.accf { fill: #2b4fd4; } .mutf { fill: #586378; } .faint { fill: #586378; opacity: .35; }
+.seg1 { fill: #2b4fd4; } .seg2 { fill: #8a9ee7; }
+.seg3 { fill: #b77900; } .seg4 { fill: #d7b573; }
+.seg5 { fill: #a3a9b5; } .segfree { fill: #ffffff; stroke: #c0362c; stroke-dasharray: 3 2; }
+.con-bg { fill: #0f1522; stroke: #d6dce6; }
+text.con { fill: #d7deea; }
+text.dim { fill: #7d8aa3; }
+text.cbad { fill: #ff8a7e; } text.cok { fill: #6fe0a6; }
+.con-hl-bad { fill: rgba(255, 122, 110, .16); stroke: #ff7a6e; }
+.con-hl-ok { fill: rgba(95, 211, 154, .16); stroke: #5fd39a; }</style><rect x="-10" y="-10" width="580" height="216" rx="10" fill="#f6f8fb" stroke="#d6dce6"/><rect x="8" y="8" width="544" height="180" rx="8" class="w-body"/><path d="M16 8h528a8 8 0 0 1 8 8v20h-544v-20a8 8 0 0 1 8-8z" class="w-bar"/><line x1="8" y1="36" x2="552" y2="36" class="ln"/><text x="20" y="26" class="sm b" >Finance-Floor2 - Print queue</text><line x1="486" y1="22" x2="496" y2="22" class="ln-mut"/><rect x="510" y="17" width="10" height="10" class="ln-mut"/><line x1="534" y1="17" x2="544" y2="27" class="ln-mut"/><line x1="544" y1="17" x2="534" y2="27" class="ln-mut"/><text x="22" y="56" class="sm mut" >Document name</text><text x="250" y="56" class="sm mut" >Status</text><text x="400" y="56" class="sm mut" >Owner</text><text x="536" y="56" class="sm mut" text-anchor="end">Pages</text><line x1="14" y1="64" x2="546" y2="64" class="ln"/><rect x="14" y="68" width="532" height="26" rx="4" class="hl-bad"/><text x="22" y="85" class="b" >Q3-budget-FINAL-v7.xlsx</text><text x="250" y="85" class="bad b" >Error - Printing</text><text x="400" y="85" class="" >jsmith</text><text x="536" y="85" class="" text-anchor="end">412</text><text x="22" y="113" class="" >Invoice_1043.pdf</text><text x="250" y="113" class="mut" >Waiting</text><text x="400" y="113" class="" >akhan</text><text x="536" y="113" class="" text-anchor="end">2</text><text x="22" y="141" class="" >Boarding pass.pdf</text><text x="250" y="141" class="mut" >Waiting</text><text x="400" y="141" class="" >mlee</text><text x="536" y="141" class="" text-anchor="end">1</text><text x="22" y="169" class="" >Cat meme (urgent).png</text><text x="250" y="169" class="mut" >Waiting since Tuesday</text><text x="400" y="169" class="" >jsmith</text><text x="536" y="169" class="" text-anchor="end">1</text></svg>

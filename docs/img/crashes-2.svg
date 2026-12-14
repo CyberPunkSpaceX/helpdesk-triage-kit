@@ -1,0 +1,45 @@
+<svg viewBox="-10 -10 580 250" width="580" height="250" role="img" aria-label="Mock Event Viewer: an Application Error event 1000 is highlighted, and its details show the faulting module SketchyAddin64.dll." xmlns="http://www.w3.org/2000/svg" xml:space="preserve"><style>text { font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif; font-size: 12px; fill: #131925; white-space: pre; }
+text.mono { font-family: Consolas, "Cascadia Mono", "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; }
+text.sm { font-size: 10.5px; }
+text.mono.sm { font-size: 10px; }
+text.tiny { font-size: 9px; }
+text.h { font-family: "Segoe UI", "Space Grotesk", system-ui, sans-serif; font-size: 15px; font-weight: 600; }
+.b { font-weight: 600; }
+.mut { fill: #586378; }
+.bad { fill: #c0362c; }
+.ok { fill: #1d7a4a; }
+.warn { fill: #b77900; }
+.acc { fill: #2b4fd4; }
+text.on-acc, .knob { fill: #ffffff; }
+.w-body { fill: #ffffff; stroke: #d6dce6; }
+.w-bar { fill: #f6f8fb; }
+.w-bar.line { stroke: #d6dce6; }
+.panel, .key { fill: #ffffff; stroke: #d6dce6; }
+.key { stroke-width: 1.5; }
+.ln { stroke: #d6dce6; fill: none; }
+.ln-mut { stroke: #586378; stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.outline { fill: none; stroke: #d6dce6; }
+.hl-bad { fill: #f7e5e4; stroke: #c0362c; }
+.hl-warn { fill: #f4ebd9; stroke: #b77900; }
+.hl-ok { fill: #e2eee7; stroke: #1d7a4a; }
+.hl-acc { fill: #e6eafa; stroke: #2b4fd4; }
+.soft { fill-opacity: .55; stroke: none; }
+.tog-off { fill: none; stroke: #586378; stroke-width: 1.4; }
+.dark { fill: #c5c8d0; }
+.ar { stroke: #586378; stroke-width: 1.5; fill: none; }
+.arh { fill: #586378; }
+.ar.bad { stroke: #c0362c; } .arh.bad { fill: #c0362c; }
+.ar.acc { stroke: #2b4fd4; } .arh.acc { fill: #2b4fd4; }
+.ar.dash { stroke-dasharray: 5 3; stroke-width: 2.5; }
+.x { stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+.badge { fill: #ffffff; stroke: #d6dce6; }
+.accf { fill: #2b4fd4; } .mutf { fill: #586378; } .faint { fill: #586378; opacity: .35; }
+.seg1 { fill: #2b4fd4; } .seg2 { fill: #8a9ee7; }
+.seg3 { fill: #b77900; } .seg4 { fill: #d7b573; }
+.seg5 { fill: #a3a9b5; } .segfree { fill: #ffffff; stroke: #c0362c; stroke-dasharray: 3 2; }
+.con-bg { fill: #0f1522; stroke: #d6dce6; }
+text.con { fill: #d7deea; }
+text.dim { fill: #7d8aa3; }
+text.cbad { fill: #ff8a7e; } text.cok { fill: #6fe0a6; }
+.con-hl-bad { fill: rgba(255, 122, 110, .16); stroke: #ff7a6e; }
+.con-hl-ok { fill: rgba(95, 211, 154, .16); stroke: #5fd39a; }</style><rect x="-10" y="-10" width="580" height="250" rx="10" fill="#f6f8fb" stroke="#d6dce6"/><rect x="8" y="8" width="544" height="214" rx="8" class="w-body"/><path d="M16 8h528a8 8 0 0 1 8 8v20h-544v-20a8 8 0 0 1 8-8z" class="w-bar"/><line x1="8" y1="36" x2="552" y2="36" class="ln"/><text x="20" y="26" class="sm b" >Event Viewer - Windows Logs &gt; Application</text><line x1="486" y1="22" x2="496" y2="22" class="ln-mut"/><rect x="510" y="17" width="10" height="10" class="ln-mut"/><line x1="534" y1="17" x2="544" y2="27" class="ln-mut"/><line x1="544" y1="17" x2="534" y2="27" class="ln-mut"/><text x="22" y="52" class="sm mut" >Level</text><text x="120" y="52" class="sm mut" >Date and time</text><text x="270" y="52" class="sm mut" >Source</text><text x="536" y="52" class="sm mut" text-anchor="end">Event ID</text><line x1="14" y1="60" x2="546" y2="60" class="ln"/><rect x="14" y="62" width="532" height="22" rx="4" class="hl-bad"/><circle cx="27" cy="73" r="5" class="bad"/><text x="38" y="77" class="sm" >Error</text><text x="120" y="77" class="sm mono" >2026-12-14 09:41</text><text x="270" y="77" class="sm" >Application Error</text><text x="536" y="77" class="sm mono b" text-anchor="end">1000</text><circle cx="27" cy="97" r="5" class="acc"/><text x="38" y="101" class="sm" >Information</text><text x="120" y="101" class="sm mono" >2026-12-14 09:40</text><text x="270" y="101" class="sm" >Windows Error Reporting</text><text x="536" y="101" class="sm mono b" text-anchor="end">1001</text><circle cx="27" cy="121" r="5" class="bad"/><text x="38" y="125" class="sm" >Error</text><text x="120" y="125" class="sm mono" >2026-12-14 09:12</text><text x="270" y="125" class="sm" >Application Hang</text><text x="536" y="125" class="sm mono b" text-anchor="end">1002</text><rect x="20" y="140" width="520" height="74" rx="6" class="panel"/><text x="32" y="160" class="mono" >Faulting application name: excel.exe</text><rect x="26" y="167" width="300" height="18" rx="3" class="hl-bad"/><text x="32" y="180" class="mono b" >Faulting module name: SketchyAddin64.dll</text><text x="32" y="200" class="mono mut" >Exception code: 0xc0000005</text><line x1="420" y1="176" x2="341" y2="176" class="ar bad"/><polygon points="336,176 342.3,173 342.3,179" class="arh bad"/><text x="426" y="180" class="sm bad b" >the actual culprit</text></svg>
