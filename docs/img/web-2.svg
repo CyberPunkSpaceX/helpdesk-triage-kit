@@ -1,0 +1,45 @@
+<svg viewBox="-10 -10 580 226" width="580" height="226" role="img" aria-label="Diagram mapping browser errors to causes: DNS_PROBE means DNS, timed out means network or firewall, certificate date errors mean the certificate or the clock, HTTP 403, 404 or 500 means the site answered." xmlns="http://www.w3.org/2000/svg" xml:space="preserve"><style>text { font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif; font-size: 12px; fill: #131925; white-space: pre; }
+text.mono { font-family: Consolas, "Cascadia Mono", "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; }
+text.sm { font-size: 10.5px; }
+text.mono.sm { font-size: 10px; }
+text.tiny { font-size: 9px; }
+text.h { font-family: "Segoe UI", "Space Grotesk", system-ui, sans-serif; font-size: 15px; font-weight: 600; }
+.b { font-weight: 600; }
+.mut { fill: #586378; }
+.bad { fill: #c0362c; }
+.ok { fill: #1d7a4a; }
+.warn { fill: #b77900; }
+.acc { fill: #2b4fd4; }
+text.on-acc, .knob { fill: #ffffff; }
+.w-body { fill: #ffffff; stroke: #d6dce6; }
+.w-bar { fill: #f6f8fb; }
+.w-bar.line { stroke: #d6dce6; }
+.panel, .key { fill: #ffffff; stroke: #d6dce6; }
+.key { stroke-width: 1.5; }
+.ln { stroke: #d6dce6; fill: none; }
+.ln-mut { stroke: #586378; stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.outline { fill: none; stroke: #d6dce6; }
+.hl-bad { fill: #f7e5e4; stroke: #c0362c; }
+.hl-warn { fill: #f4ebd9; stroke: #b77900; }
+.hl-ok { fill: #e2eee7; stroke: #1d7a4a; }
+.hl-acc { fill: #e6eafa; stroke: #2b4fd4; }
+.soft { fill-opacity: .55; stroke: none; }
+.tog-off { fill: none; stroke: #586378; stroke-width: 1.4; }
+.dark { fill: #c5c8d0; }
+.ar { stroke: #586378; stroke-width: 1.5; fill: none; }
+.arh { fill: #586378; }
+.ar.bad { stroke: #c0362c; } .arh.bad { fill: #c0362c; }
+.ar.acc { stroke: #2b4fd4; } .arh.acc { fill: #2b4fd4; }
+.ar.dash { stroke-dasharray: 5 3; stroke-width: 2.5; }
+.x { stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+.badge { fill: #ffffff; stroke: #d6dce6; }
+.accf { fill: #2b4fd4; } .mutf { fill: #586378; } .faint { fill: #586378; opacity: .35; }
+.seg1 { fill: #2b4fd4; } .seg2 { fill: #8a9ee7; }
+.seg3 { fill: #b77900; } .seg4 { fill: #d7b573; }
+.seg5 { fill: #a3a9b5; } .segfree { fill: #ffffff; stroke: #c0362c; stroke-dasharray: 3 2; }
+.con-bg { fill: #0f1522; stroke: #d6dce6; }
+text.con { fill: #d7deea; }
+text.dim { fill: #7d8aa3; }
+text.cbad { fill: #ff8a7e; } text.cok { fill: #6fe0a6; }
+.con-hl-bad { fill: rgba(255, 122, 110, .16); stroke: #ff7a6e; }
+.con-hl-ok { fill: rgba(95, 211, 154, .16); stroke: #5fd39a; }</style><rect x="-10" y="-10" width="580" height="226" rx="10" fill="#f6f8fb" stroke="#d6dce6"/><text x="14" y="16" class="sm mut" >What the browser says</text><text x="310" y="16" class="sm mut" >What it means</text><rect x="10" y="26" width="252" height="34" rx="6" class="panel"/><text x="22" y="48" class="mono" >DNS_PROBE_FINISHED_NXDOMAIN</text><line x1="268" y1="43" x2="297" y2="43" class="ar "/><polygon points="302,43 295.7,46 295.7,40" class="arh "/><rect x="306" y="26" width="244" height="34" rx="6" class="hl-acc"/><text x="318" y="48" class="b" >Name resolution (DNS)</text><rect x="10" y="70" width="252" height="34" rx="6" class="panel"/><text x="22" y="92" class="mono" >ERR_CONNECTION_TIMED_OUT</text><line x1="268" y1="87" x2="297" y2="87" class="ar "/><polygon points="302,87 295.7,90 295.7,84" class="arh "/><rect x="306" y="70" width="244" height="34" rx="6" class="hl-warn"/><text x="318" y="92" class="b" >Network or firewall</text><rect x="10" y="114" width="252" height="34" rx="6" class="panel"/><text x="22" y="136" class="mono" >NET::ERR_CERT_DATE_INVALID</text><line x1="268" y1="131" x2="297" y2="131" class="ar "/><polygon points="302,131 295.7,134 295.7,128" class="arh "/><rect x="306" y="114" width="244" height="34" rx="6" class="hl-warn"/><text x="318" y="136" class="b" >Certificate, or the PC clock</text><rect x="10" y="158" width="252" height="34" rx="6" class="panel"/><text x="22" y="180" class="mono" >403 / 404 / 500</text><line x1="268" y1="175" x2="297" y2="175" class="ar "/><polygon points="302,175 295.7,178 295.7,172" class="arh "/><rect x="306" y="158" width="244" height="34" rx="6" class="hl-ok"/><text x="318" y="180" class="b" >The site answered. Not the PC.</text></svg>

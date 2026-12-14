@@ -1,0 +1,45 @@
+<svg viewBox="-10 -10 580 150" width="580" height="150" role="img" aria-label="Diagram: User's PC, then name resolution, then TCP port 445, then the share. DNS failures, port failures and access denied each point to a different cause." xmlns="http://www.w3.org/2000/svg" xml:space="preserve"><style>text { font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif; font-size: 12px; fill: #131925; white-space: pre; }
+text.mono { font-family: Consolas, "Cascadia Mono", "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; }
+text.sm { font-size: 10.5px; }
+text.mono.sm { font-size: 10px; }
+text.tiny { font-size: 9px; }
+text.h { font-family: "Segoe UI", "Space Grotesk", system-ui, sans-serif; font-size: 15px; font-weight: 600; }
+.b { font-weight: 600; }
+.mut { fill: #586378; }
+.bad { fill: #c0362c; }
+.ok { fill: #1d7a4a; }
+.warn { fill: #b77900; }
+.acc { fill: #2b4fd4; }
+text.on-acc, .knob { fill: #ffffff; }
+.w-body { fill: #ffffff; stroke: #d6dce6; }
+.w-bar { fill: #f6f8fb; }
+.w-bar.line { stroke: #d6dce6; }
+.panel, .key { fill: #ffffff; stroke: #d6dce6; }
+.key { stroke-width: 1.5; }
+.ln { stroke: #d6dce6; fill: none; }
+.ln-mut { stroke: #586378; stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.outline { fill: none; stroke: #d6dce6; }
+.hl-bad { fill: #f7e5e4; stroke: #c0362c; }
+.hl-warn { fill: #f4ebd9; stroke: #b77900; }
+.hl-ok { fill: #e2eee7; stroke: #1d7a4a; }
+.hl-acc { fill: #e6eafa; stroke: #2b4fd4; }
+.soft { fill-opacity: .55; stroke: none; }
+.tog-off { fill: none; stroke: #586378; stroke-width: 1.4; }
+.dark { fill: #c5c8d0; }
+.ar { stroke: #586378; stroke-width: 1.5; fill: none; }
+.arh { fill: #586378; }
+.ar.bad { stroke: #c0362c; } .arh.bad { fill: #c0362c; }
+.ar.acc { stroke: #2b4fd4; } .arh.acc { fill: #2b4fd4; }
+.ar.dash { stroke-dasharray: 5 3; stroke-width: 2.5; }
+.x { stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+.badge { fill: #ffffff; stroke: #d6dce6; }
+.accf { fill: #2b4fd4; } .mutf { fill: #586378; } .faint { fill: #586378; opacity: .35; }
+.seg1 { fill: #2b4fd4; } .seg2 { fill: #8a9ee7; }
+.seg3 { fill: #b77900; } .seg4 { fill: #d7b573; }
+.seg5 { fill: #a3a9b5; } .segfree { fill: #ffffff; stroke: #c0362c; stroke-dasharray: 3 2; }
+.con-bg { fill: #0f1522; stroke: #d6dce6; }
+text.con { fill: #d7deea; }
+text.dim { fill: #7d8aa3; }
+text.cbad { fill: #ff8a7e; } text.cok { fill: #6fe0a6; }
+.con-hl-bad { fill: rgba(255, 122, 110, .16); stroke: #ff7a6e; }
+.con-hl-ok { fill: rgba(95, 211, 154, .16); stroke: #5fd39a; }</style><rect x="-10" y="-10" width="580" height="150" rx="10" fill="#f6f8fb" stroke="#d6dce6"/><rect x="10" y="16" width="120" height="56" rx="8" class="panel"/><text x="70" y="41" class="b" text-anchor="middle">User's PC</text><text x="70" y="58" class="mono sm mut" text-anchor="middle">net use</text><line x1="132" y1="44" x2="143" y2="44" class="ar "/><polygon points="148,44 141.7,47 141.7,41" class="arh "/><text x="70" y="102" class="sm mut" text-anchor="middle">Start here</text><rect x="150" y="16" width="120" height="56" rx="8" class="panel"/><text x="210" y="41" class="b" text-anchor="middle">Name to IP</text><text x="210" y="58" class="mono sm mut" text-anchor="middle">Resolve-DnsName</text><line x1="272" y1="44" x2="283" y2="44" class="ar "/><polygon points="288,44 281.7,47 281.7,41" class="arh "/><line x1="210" y1="74" x2="210" y2="86" class="ar bad"/><text x="210" y="102" class="sm bad b" text-anchor="middle">Fails? DNS.</text><text x="210" y="118" class="sm mut" text-anchor="middle">Try the IP to prove it.</text><rect x="290" y="16" width="120" height="56" rx="8" class="panel"/><text x="350" y="41" class="b" text-anchor="middle">TCP port 445</text><text x="350" y="58" class="mono sm mut" text-anchor="middle">Test-NetConnection</text><line x1="412" y1="44" x2="423" y2="44" class="ar "/><polygon points="428,44 421.7,47 421.7,41" class="arh "/><line x1="350" y1="74" x2="350" y2="86" class="ar bad"/><text x="350" y="102" class="sm bad b" text-anchor="middle">Fails? Firewall,</text><text x="350" y="118" class="sm mut" text-anchor="middle">VPN, or a home ISP.</text><rect x="430" y="16" width="120" height="56" rx="8" class="panel"/><text x="490" y="41" class="b" text-anchor="middle">\\server\share</text><text x="490" y="58" class="mono sm mut" text-anchor="middle">permissions</text><line x1="490" y1="74" x2="490" y2="86" class="ar bad"/><text x="490" y="102" class="sm bad b" text-anchor="middle">Access denied?</text><text x="490" y="118" class="sm mut" text-anchor="middle">Permissions or creds.</text></svg>

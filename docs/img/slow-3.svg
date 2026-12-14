@@ -1,0 +1,45 @@
+<svg viewBox="-10 -10 580 240" width="580" height="240" role="img" aria-label="Mock Task Manager: CPU 12 percent, memory 91 percent, disk 100 percent, with a full security scan and an updater using the most disk." xmlns="http://www.w3.org/2000/svg" xml:space="preserve"><style>text { font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif; font-size: 12px; fill: #131925; white-space: pre; }
+text.mono { font-family: Consolas, "Cascadia Mono", "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; }
+text.sm { font-size: 10.5px; }
+text.mono.sm { font-size: 10px; }
+text.tiny { font-size: 9px; }
+text.h { font-family: "Segoe UI", "Space Grotesk", system-ui, sans-serif; font-size: 15px; font-weight: 600; }
+.b { font-weight: 600; }
+.mut { fill: #586378; }
+.bad { fill: #c0362c; }
+.ok { fill: #1d7a4a; }
+.warn { fill: #b77900; }
+.acc { fill: #2b4fd4; }
+text.on-acc, .knob { fill: #ffffff; }
+.w-body { fill: #ffffff; stroke: #d6dce6; }
+.w-bar { fill: #f6f8fb; }
+.w-bar.line { stroke: #d6dce6; }
+.panel, .key { fill: #ffffff; stroke: #d6dce6; }
+.key { stroke-width: 1.5; }
+.ln { stroke: #d6dce6; fill: none; }
+.ln-mut { stroke: #586378; stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.outline { fill: none; stroke: #d6dce6; }
+.hl-bad { fill: #f7e5e4; stroke: #c0362c; }
+.hl-warn { fill: #f4ebd9; stroke: #b77900; }
+.hl-ok { fill: #e2eee7; stroke: #1d7a4a; }
+.hl-acc { fill: #e6eafa; stroke: #2b4fd4; }
+.soft { fill-opacity: .55; stroke: none; }
+.tog-off { fill: none; stroke: #586378; stroke-width: 1.4; }
+.dark { fill: #c5c8d0; }
+.ar { stroke: #586378; stroke-width: 1.5; fill: none; }
+.arh { fill: #586378; }
+.ar.bad { stroke: #c0362c; } .arh.bad { fill: #c0362c; }
+.ar.acc { stroke: #2b4fd4; } .arh.acc { fill: #2b4fd4; }
+.ar.dash { stroke-dasharray: 5 3; stroke-width: 2.5; }
+.x { stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+.badge { fill: #ffffff; stroke: #d6dce6; }
+.accf { fill: #2b4fd4; } .mutf { fill: #586378; } .faint { fill: #586378; opacity: .35; }
+.seg1 { fill: #2b4fd4; } .seg2 { fill: #8a9ee7; }
+.seg3 { fill: #b77900; } .seg4 { fill: #d7b573; }
+.seg5 { fill: #a3a9b5; } .segfree { fill: #ffffff; stroke: #c0362c; stroke-dasharray: 3 2; }
+.con-bg { fill: #0f1522; stroke: #d6dce6; }
+text.con { fill: #d7deea; }
+text.dim { fill: #7d8aa3; }
+text.cbad { fill: #ff8a7e; } text.cok { fill: #6fe0a6; }
+.con-hl-bad { fill: rgba(255, 122, 110, .16); stroke: #ff7a6e; }
+.con-hl-ok { fill: rgba(95, 211, 154, .16); stroke: #5fd39a; }</style><rect x="-10" y="-10" width="580" height="240" rx="10" fill="#f6f8fb" stroke="#d6dce6"/><rect x="8" y="8" width="544" height="204" rx="8" class="w-body"/><path d="M16 8h528a8 8 0 0 1 8 8v20h-544v-20a8 8 0 0 1 8-8z" class="w-bar"/><line x1="8" y1="36" x2="552" y2="36" class="ln"/><text x="20" y="26" class="sm b" >Task Manager</text><line x1="486" y1="22" x2="496" y2="22" class="ln-mut"/><rect x="510" y="17" width="10" height="10" class="ln-mut"/><line x1="534" y1="17" x2="544" y2="27" class="ln-mut"/><line x1="544" y1="17" x2="534" y2="27" class="ln-mut"/><rect x="352" y="34" width="92" height="174" rx="0" class="hl-warn soft"/><rect x="446" y="34" width="100" height="174" rx="0" class="hl-bad soft"/><text x="22" y="70" class="sm mut" >Name</text><text x="330" y="54" class="b" text-anchor="end">12%</text><text x="430" y="54" class="b warn" text-anchor="end">91%</text><text x="536" y="54" class="b bad" text-anchor="end">100%</text><text x="330" y="70" class="sm mut" text-anchor="end">CPU</text><text x="430" y="70" class="sm mut" text-anchor="end">Memory</text><text x="536" y="70" class="sm mut" text-anchor="end">Disk</text><line x1="14" y1="78" x2="546" y2="78" class="ln"/><text x="22" y="99" class="" >Security scan (full, at 10 AM)</text><text x="330" y="99" class="mono" text-anchor="end">2%</text><text x="430" y="99" class="mono" text-anchor="end">180 MB</text><text x="536" y="99" class="mono" text-anchor="end">38 MB/s</text><line x1="14" y1="110" x2="546" y2="110" class="ln"/><text x="22" y="129" class="" >Browser (43 tabs)</text><text x="330" y="129" class="mono" text-anchor="end">6%</text><text x="430" y="129" class="mono" text-anchor="end">3,900 MB</text><text x="536" y="129" class="mono" text-anchor="end">1 MB/s</text><line x1="14" y1="140" x2="546" y2="140" class="ln"/><text x="22" y="159" class="" >Chat app</text><text x="330" y="159" class="mono" text-anchor="end">3%</text><text x="430" y="159" class="mono" text-anchor="end">1,100 MB</text><text x="536" y="159" class="mono" text-anchor="end">0.1 MB/s</text><line x1="14" y1="170" x2="546" y2="170" class="ln"/><text x="22" y="189" class="" >Updater nobody asked for</text><text x="330" y="189" class="mono" text-anchor="end">1%</text><text x="430" y="189" class="mono" text-anchor="end">60 MB</text><text x="536" y="189" class="mono" text-anchor="end">22 MB/s</text></svg>

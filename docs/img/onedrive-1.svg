@@ -1,0 +1,45 @@
+<svg viewBox="-10 -10 580 160" width="580" height="160" role="img" aria-label="Five sync cloud icon states: up to date, syncing, paused, error with a red X, and signed out." xmlns="http://www.w3.org/2000/svg" xml:space="preserve"><style>text { font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif; font-size: 12px; fill: #131925; white-space: pre; }
+text.mono { font-family: Consolas, "Cascadia Mono", "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; }
+text.sm { font-size: 10.5px; }
+text.mono.sm { font-size: 10px; }
+text.tiny { font-size: 9px; }
+text.h { font-family: "Segoe UI", "Space Grotesk", system-ui, sans-serif; font-size: 15px; font-weight: 600; }
+.b { font-weight: 600; }
+.mut { fill: #586378; }
+.bad { fill: #c0362c; }
+.ok { fill: #1d7a4a; }
+.warn { fill: #b77900; }
+.acc { fill: #2b4fd4; }
+text.on-acc, .knob { fill: #ffffff; }
+.w-body { fill: #ffffff; stroke: #d6dce6; }
+.w-bar { fill: #f6f8fb; }
+.w-bar.line { stroke: #d6dce6; }
+.panel, .key { fill: #ffffff; stroke: #d6dce6; }
+.key { stroke-width: 1.5; }
+.ln { stroke: #d6dce6; fill: none; }
+.ln-mut { stroke: #586378; stroke-width: 1.4; fill: none; stroke-linecap: round; }
+.outline { fill: none; stroke: #d6dce6; }
+.hl-bad { fill: #f7e5e4; stroke: #c0362c; }
+.hl-warn { fill: #f4ebd9; stroke: #b77900; }
+.hl-ok { fill: #e2eee7; stroke: #1d7a4a; }
+.hl-acc { fill: #e6eafa; stroke: #2b4fd4; }
+.soft { fill-opacity: .55; stroke: none; }
+.tog-off { fill: none; stroke: #586378; stroke-width: 1.4; }
+.dark { fill: #c5c8d0; }
+.ar { stroke: #586378; stroke-width: 1.5; fill: none; }
+.arh { fill: #586378; }
+.ar.bad { stroke: #c0362c; } .arh.bad { fill: #c0362c; }
+.ar.acc { stroke: #2b4fd4; } .arh.acc { fill: #2b4fd4; }
+.ar.dash { stroke-dasharray: 5 3; stroke-width: 2.5; }
+.x { stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+.badge { fill: #ffffff; stroke: #d6dce6; }
+.accf { fill: #2b4fd4; } .mutf { fill: #586378; } .faint { fill: #586378; opacity: .35; }
+.seg1 { fill: #2b4fd4; } .seg2 { fill: #8a9ee7; }
+.seg3 { fill: #b77900; } .seg4 { fill: #d7b573; }
+.seg5 { fill: #a3a9b5; } .segfree { fill: #ffffff; stroke: #c0362c; stroke-dasharray: 3 2; }
+.con-bg { fill: #0f1522; stroke: #d6dce6; }
+text.con { fill: #d7deea; }
+text.dim { fill: #7d8aa3; }
+text.cbad { fill: #ff8a7e; } text.cok { fill: #6fe0a6; }
+.con-hl-bad { fill: rgba(255, 122, 110, .16); stroke: #ff7a6e; }
+.con-hl-ok { fill: rgba(95, 211, 154, .16); stroke: #5fd39a; }</style><rect x="-10" y="-10" width="580" height="160" rx="10" fill="#f6f8fb" stroke="#d6dce6"/><rect x="8" y="8" width="544" height="124" rx="8" class="panel"/><g class="accf"><circle cx="56" cy="52" r="9"/><circle cx="68" cy="47" r="12"/><circle cx="78" cy="54" r="7"/><rect x="47" y="52" width="31" height="9" rx="4"/></g><text x="64" y="98" class="sm b " text-anchor="middle">Up to date</text><text x="64" y="114" class="sm mut" text-anchor="middle">relax</text><g class="accf"><circle cx="164" cy="52" r="9"/><circle cx="176" cy="47" r="12"/><circle cx="186" cy="54" r="7"/><rect x="155" y="52" width="31" height="9" rx="4"/></g><circle cx="186" cy="62" r="8" class="badge"/><path d="M182 62a4 4 0 1 1 4 4" class="ar acc"/><polygon points="179,61 185,61 182,65" class="arh acc"/><text x="172" y="98" class="sm b " text-anchor="middle">Syncing</text><text x="172" y="114" class="sm mut" text-anchor="middle">give it time</text><g class="accf"><circle cx="272" cy="52" r="9"/><circle cx="284" cy="47" r="12"/><circle cx="294" cy="54" r="7"/><rect x="263" y="52" width="31" height="9" rx="4"/></g><circle cx="294" cy="62" r="8" class="badge"/><rect x="290" y="58" width="3" height="8" rx="1" class="mut"/><rect x="295" y="58" width="3" height="8" rx="1" class="mut"/><text x="280" y="98" class="sm b " text-anchor="middle">Paused</text><text x="280" y="114" class="sm mut" text-anchor="middle">resume it</text><g class="mutf"><circle cx="380" cy="52" r="9"/><circle cx="392" cy="47" r="12"/><circle cx="402" cy="54" r="7"/><rect x="371" y="52" width="31" height="9" rx="4"/></g><circle cx="402" cy="62" r="8" class="bad"/><line x1="399" y1="59" x2="405" y2="65" class="x"/><line x1="405" y1="59" x2="399" y2="65" class="x"/><text x="388" y="98" class="sm b bad" text-anchor="middle">Error</text><text x="388" y="114" class="sm mut" text-anchor="middle">read the message</text><g class="faint"><circle cx="488" cy="52" r="9"/><circle cx="500" cy="47" r="12"/><circle cx="510" cy="54" r="7"/><rect x="479" y="52" width="31" height="9" rx="4"/></g><line x1="478" y1="64" x2="518" y2="34" class="ar"/><text x="496" y="98" class="sm b " text-anchor="middle">Signed out</text><text x="496" y="114" class="sm mut" text-anchor="middle">sign in</text></svg>
